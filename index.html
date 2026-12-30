@@ -1277,6 +1277,8 @@
     }
     setTimeout(checkNews, 2500);
     setInterval(checkNews, 10000);
+    let chatCache = null;
+    const talkCache = {};
     async function showChats() {
       if (!user) { $("panel").append(make("p", "ለመጻጻፍ መጀመሪያ በመነሻ ግባ")); return; }
       $("panel").innerHTML = "";
@@ -1300,10 +1302,20 @@
       left.append(search, list);
       const wait = make("p", "እየጫነ...");
       list.append(wait);
-      const all = await Promise.all([
+      const key = user.id;
+      const fresh = Promise.all([
         db.from("profiles").select("id,name"),
         db.from("messages").select("sender,recipient,body,created_at").order("id", { ascending: false }).limit(50),
-        db.from("friends").select("*")]);
+        db.from("friends").select("*")]).then(function (all) {
+          if (!all[0].error && !all[1].error) chatCache = { key: key, all: all };
+          return all;
+        });
+      let all;
+      if (chatCache && chatCache.key === key) all = chatCache.all;
+      else {
+        try { all = await fresh; }
+        catch (e) { wait.textContent = "ኢንተርኔት ተመልከት"; return; }
+      }
       const people = all[0], last = all[1], links = all[2].data || [];
       wait.remove();
       if (!list.isConnected) return;
@@ -1368,9 +1380,13 @@
         const sign = ids.data.length * 10000 + ids.data.filter(function (m) { return m.read_at; }).length;
         if (!document.hidden) Promise.resolve(db.from("messages").update({ read_at: new Date().toISOString() }).eq("sender", person.id).eq("recipient", user.id).is("read_at", null)).then(checkUnread, function () {});
         if (sign === count) return;
-        const { data, error } = await db.from("messages").select("*").or(pair).order("id");
-        if (error) { say(error.message); return; }
+        const got = await db.from("messages").select("*").or(pair).order("id", { ascending: false }).limit(40);
+        if (got.error) { say(got.error.message); return; }
+        talkCache[user.id + person.id] = got.data.slice().reverse();
         count = sign;
+        draw(talkCache[user.id + person.id]);
+      }
+      function draw(data) {
         box.innerHTML = "";
         let day = "";
         data.forEach(function (m) {
@@ -1497,6 +1513,8 @@
         button("⋮", function () { menu.style.display = menu.style.display ? "" : "none"; }));
       head.append(tools);
       main.append(head, menu, find, box, emojis, foot);
+      if (talkCache[user.id + person.id]) draw(talkCache[user.id + person.id]);
+      else box.append(make("span", "እየጫነ..."));
       refresh();
       chatTimer = setInterval(refresh, 4000);
     }
@@ -1745,6 +1763,8 @@
     db.auth.onAuthStateChange(function (event, session) {
       user = session ? session.user : null;
       drawChip();
+      newsCache = null;
+      if (user) { setTimeout(checkNews, 300); }
       const wasLocked = document.body.classList.contains("locked");
       document.body.classList.toggle("locked", !user);
       if (wasLocked !== !user) setTimeout(function () { showTab("home"); }, 0);
