@@ -379,7 +379,7 @@
     <button onclick="move(-1)">▲</button><button onclick="move(1)">▼</button>
     <label>Auto scroll <input type="checkbox" id="auto" checked onchange="showTab('video')"></label>
     <button id="speedBtn" onclick="changeSpeed()">1x</button>
-    <button id="muteBtn" onclick="toggleMute()">🔇</button>
+    <button id="muteBtn" onclick="toggleMute()">🔊</button>
   </div>
   <div id="show" style="display:none">
     <img id="slide" alt="">
@@ -414,7 +414,7 @@
     }
     const watcher = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.muted = muted; e.target.play().catch(function () { e.target.muted = true; e.target.play().catch(function () {}); }); }
+        if (e.isIntersecting) { e.target.muted = muted; e.target.play().catch(function () { muted = true; document.getElementById("muteBtn").textContent = "🔇"; e.target.muted = true; e.target.play().catch(function () {}); }); }
         else e.target.pause();
       });
     }, { threshold: 0.6 });
@@ -823,7 +823,7 @@
       $("show").style.display = "none";
     }
 
-    let muted = true, speed = 1;
+    let muted = false, speed = 1;
     function videos() {
       return Array.from(document.querySelectorAll("#items .card")).filter(function (c) {
         return c.style.display !== "none" && c.querySelector("video");
