@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alemeshet</title>
+  <style>
+    body { font-family: sans-serif; background: #f5f5f5; color: #111; padding: 20px; }
+    h1 { color: green; }
+    input, select { padding: 8px; border: 1px solid #aaa; border-radius: 4px; margin-bottom: 8px; }
+    .items { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+    .card { background: white; border: 1px solid #ccc; border-radius: 8px; padding: 16px; width: 220px; }
+    video, audio { width: 100%; margin-top: 8px; }
+    img { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; }
+    button { background: green; color: white; border: none; padding: 8px 16px; border-radius: 4px; }
+    #message { color: #b00; }
+    .feed { flex-direction: column; flex-wrap: nowrap; align-items: center; height: 80vh; overflow-y: auto; scroll-snap-type: y mandatory; }
+    .feed .card { width: min(360px, 90%); flex-shrink: 0; scroll-snap-align: start; }
+    .feed { height: 88vh; }
+    .feed .card { display: flex; flex-direction: column; align-items: center; width: min(360px, 90%, 45vh); }
+    .feed video { order: -1; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: contain; background: black; border-radius: 12px; flex-shrink: 0; margin: 0; }
+    body { margin: 0; background: #f0f2f5; }
+    nav { position: sticky; top: 0; z-index: 5; display: flex; justify-content: center; background: white; margin: -20px -20px 16px; box-shadow: 0 1px 4px #0002; }
+    nav button { flex: 1; max-width: 120px; background: none; color: #555; border-radius: 0; font-size: 22px; border-bottom: 3px solid transparent; }
+    nav button span { display: block; font-size: 12px; }
+    nav button.active { color: green; border-bottom-color: green; }
+    .items { justify-content: center; }
+    .card { border: none; border-radius: 12px; box-shadow: 0 1px 4px #0002; }
+    h1, p { text-align: center; }
+    #loggedIn { text-align: center; }
+    input, select { border-radius: 20px; }
+    #sub { text-align: center; }
+    #sub button { background: white; color: #333; border-radius: 20px; margin: 0 4px 8px; }
+    #sub button.on { background: green; color: white; }
+    .photo-only .card > :not(img):not(.react) { display: none; }
+    .react { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+    .react button, .react span { padding: 6px 10px; border-radius: 16px; }
+    .react button { background: #e4e6eb; color: #111; }
+    .react button.mine { background: green; color: white; }
+    #textArea { max-width: 500px; margin: auto; text-align: center; }
+    #textInput { box-sizing: border-box; width: 100%; padding: 12px; border-radius: 12px; font: inherit; }
+    #texts .card { width: auto; margin-top: 12px; text-align: left; }
+    #texts .body { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #texts button { margin-right: 8px; }
+    .auth { max-width: 320px; margin: 0 auto 16px; padding: 16px; background: white; border-radius: 12px; box-shadow: 0 1px 4px #0002; text-align: center; }
+    .auth input { box-sizing: border-box; width: 100%; }
+    .auth #authGo { width: 100%; }
+    .auth p button { background: #e4e6eb; color: #111; }
+    .auth p button.on { background: green; color: white; }
+    body { padding-bottom: 90px; }
+    #account { position: fixed; left: 12px; bottom: 12px; z-index: 6; display: flex; align-items: center; gap: 8px; background: white; padding: 8px 12px; border-radius: 30px; box-shadow: 0 2px 8px #0003; }
+    #account[hidden] { display: none; }
+    #avatar { width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 50%; background: #c0392b; color: white; }
+    #account button { padding: 4px 10px; background: #e4e6eb; color: #111; }
+    #settings #account { position: static; display: inline-flex; width: auto; margin: 0; padding: 8px 12px; background: white; border: 1px solid #ddd; border-radius: 30px; }
+    #settings #account[hidden] { display: none; }
+    body { padding-bottom: 20px; }
+    #menuBtn { position: fixed; top: 8px; left: 8px; z-index: 8; background: #e4e6eb; color: #111; font-size: 20px; padding: 6px 12px; }
+    #settings { position: fixed; top: 0; bottom: 0; left: 0; z-index: 7; width: 250px; box-sizing: border-box; padding: 56px 12px; background: #fafafa; box-shadow: 2px 0 10px #0003; overflow-y: auto; }
+    nav { padding-left: 52px; }
+    #settings { display: flex; flex-direction: column; align-items: center; padding-bottom: 12px; }
+    #settings #account { margin-top: auto; width: 100%; box-sizing: border-box; border: none; border-top: 1px solid #ddd; border-radius: 0; background: #fafafa; flex-shrink: 0; }
+    #settings #account button { margin-left: auto; }
+    #show { position: fixed; inset: 0; z-index: 20; background: #000; color: white; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    #slide { width: 90%; height: 70%; object-fit: contain; }
+    .fx0 { animation: left 1s ease; } .fx1 { animation: up 1s ease; } .fx2 { animation: zoom 1s ease; } .fx3 { animation: turn 1s ease; }
+    @keyframes left { from { transform: translateX(100vw); } }
+    @keyframes up { from { transform: translateY(100vh); } }
+    @keyframes zoom { from { transform: scale(.2); opacity: 0; } }
+    @keyframes turn { from { transform: rotate(-120deg) scale(.3); opacity: 0; } }
+    .side, #reelBar { display: none; }
+    body.reel { background: #170d0d; color: white; }
+    body.reel nav { margin-bottom: 8px; }
+    .items.feed { height: calc(100vh - 150px); margin-top: 0; justify-content: flex-start; }
+    .feed .card { position: relative; background: transparent; box-shadow: none; padding: 0; width: min(100% - 70px, (100vh - 150px) * 9 / 16); }
+    .feed .card > :not(video):not(.side):not(h2):not(.price) { display: none !important; }
+    .feed .card > h2, .feed .card > .price { position: absolute; left: 12px; right: 12px; bottom: 44px; margin: 0; text-align: left; color: white; text-shadow: 0 1px 4px black; pointer-events: none; }
+    .feed .card > .price { bottom: 16px; }
+    .feed .side { display: flex; flex-direction: column; gap: 10px; position: absolute; right: -62px; bottom: 16px; }
+    .side button { width: 52px; height: 52px; padding: 0; border-radius: 50%; background: #3a2e2e; color: white; }
+    #reelBar { justify-content: center; align-items: center; gap: 10px; margin-top: 8px; }
+    #reelBar button { background: #3a2e2e; }
+    #musicBar > button { background: white; color: #333; border-radius: 20px; margin: 0 4px 8px; }
+    #musicBar > button.on { background: green; color: white; }
+    .demo { max-width: 360px; margin: 8px auto; padding: 10px; background: white; border-radius: 12px; }
+    .songs .card > :not(h2):not(audio):not(.react):not(img):not(button) { display: none !important; }
+    .songs .card > button { display: none; }
+    .songs .react span, .songs .react button:nth-child(4) { display: none; }
+    .side-menu button { display: block; width: 226px; margin: 2px 0; background: none; color: #111; text-align: left; font-size: 16px; border-radius: 10px; }
+    .side-menu button:hover { background: #e4e6eb; }
+    #panel { max-width: 500px; margin: auto; text-align: center; }
+    #panel > button { margin: 4px; }
+    #panel .row { display: block; box-sizing: border-box; width: 100%; margin: 6px 0; padding: 12px; background: white; color: #111; border: none; border-radius: 12px; text-align: left; }
+    .face { width: 90px; height: 90px; line-height: 90px; margin: 8px auto; border-radius: 50%; background: #c0392b; color: white; font-size: 40px; }
+    #panel .wide { display: block; box-sizing: border-box; width: 100%; }
+    #panel .chat { display: flex; align-items: center; gap: 10px; margin: 0; border-radius: 0; border-bottom: 1px solid #eee; }
+    .dot { width: 48px; height: 48px; line-height: 48px; flex-shrink: 0; text-align: center; border-radius: 50%; background: #3390ec; color: white; font-size: 22px; }
+    .mid { flex: 1; min-width: 0; }
+    .mid b, .mid small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    img.face { display: block; object-fit: cover; }
+    body { padding-bottom: 80px; }
+    #chip { position: fixed; left: 12px; bottom: 12px; z-index: 6; display: flex; align-items: center; gap: 10px; background: #f0f2f5; color: #111; border-radius: 12px; padding: 8px 18px 8px 10px; box-shadow: 0 2px 8px #0003; }
+    #chip .face { width: 40px; height: 40px; line-height: 40px; margin: 0; font-size: 18px; border-radius: 50%; }
+    .side button { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 56px; width: 56px; font-size: 20px; }
+    .side small { font-size: 10px; line-height: 1.2; }
+    #sheet { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 15; width: min(420px, 100%); height: 60vh; flex-direction: column; background: white; color: #111; border-radius: 16px 16px 0 0; box-shadow: 0 -2px 16px #0006; }
+    #sheet .head, #sheet .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; }
+    #sheet .list { flex: 1; overflow-y: auto; padding: 0 14px; }
+    #sheet p { text-align: left; margin: 4px 0 10px; }
+    #sheet .foot input { flex: 1; margin: 0; }
+    .items .card.fun > :not(img):not(video):not(audio):not(.react):not(.side):not(.del) { display: none !important; }
+    .items .card.fun .react > :nth-child(4) { display: none; }
+    .items.photo-only .card.fun > .del { display: inline-block !important; }
+    .items.feed .card.fun > .del { display: block !important; position: absolute; top: 8px; right: 8px; }
+    .addPic { display: inline-block; background: green; color: white; padding: 8px 16px; border-radius: 4px; margin: 0 6px; cursor: pointer; }
+    .items.photo-only .card > a { display: none !important; }
+    nav button[data-tab="news"] { position: relative; }
+    nav button[data-count]::after { content: attr(data-count); position: absolute; top: 2px; right: 18%; background: red; color: white; font-size: 11px; border-radius: 10px; padding: 1px 6px; }
+    .toast { position: fixed; right: 12px; bottom: 12px; z-index: 50; max-width: 300px; background: #222; color: white; padding: 12px 16px; border-radius: 12px; box-shadow: 0 2px 10px #0005; }
+    .chatBox { height: 50vh; overflow-y: auto; display: flex; flex-direction: column; padding: 8px; }
+    .chatBox .bubble { align-self: flex-start; background: white; padding: 8px 12px; border-radius: 16px; margin: 3px 0; max-width: 80%; text-align: left; }
+    .chatBox .bubble.me { align-self: flex-end; background: #d9fdd3; }
+    html, body { overflow-x: hidden; }
+    @media (max-width: 700px) {
+      body { padding-left: 10px; padding-right: 10px; }
+      nav { flex-wrap: wrap; margin: -20px -10px 12px; padding-left: 0; }
+      nav button { flex: 0 0 20%; max-width: 20%; min-width: 0; padding: 6px 0; font-size: 20px; }
+      nav button span { font-size: 11px; }
+      #menuBtn { position: absolute; }
+      nav button:nth-of-type(1) { margin-left: 20%; flex-basis: 20%; }
+      input, select { max-width: 100%; box-sizing: border-box; }
+    }
+    h1 { margin-top: 36px; font-size: 24px; }
+    nav { flex-wrap: nowrap !important; padding-left: 50px !important; }
+    nav button, nav button:nth-of-type(1) { flex: 1 1 0 !important; max-width: 120px; min-width: 0; margin-left: 0 !important; padding: 6px 0; }
+    @media (max-width: 500px) { nav { padding-left: 42px !important; } nav button { font-size: 18px; } nav button span { display: none; } #menuBtn { padding: 4px 8px; } }
+    body.locked nav, body.locked #menuBtn, body.locked #settings, body.locked #sub, body.locked #items, body.locked #chip,
+    body.locked #panel, body.locked p:has(> #search) { display: none !important; }
+    .items:not(.feed) .card { padding: 10px; width: 200px; align-self: flex-start; }
+    .items:not(.feed) .card > img { height: 170px; }
+    .items:not(.feed) .card h2 { font-size: 16px; margin: 6px 0 2px; }
+    .items:not(.feed) .card p { font-size: 13px; margin: 1px 0; line-height: 1.35; }
+    .items:not(.feed) .card > button { padding: 4px 10px; font-size: 12px; margin-top: 4px !important; }
+    .items:not(.feed):not(.photo-only):not(.songs) .card:not(.fun) > a { display: inline-block !important; font-size: 12px; margin: 4px 0 0 6px !important; }
+    .items:not(.feed) .react { margin-top: 6px; gap: 4px; }
+    .items:not(.feed) .react button, .items:not(.feed) .react span { padding: 3px 7px; font-size: 12px; }
+    .items:not(.feed) .card:not(.fun) { width: 230px; }
+    .items:not(.feed) .react { flex-wrap: nowrap; gap: 3px; }
+    .items:not(.feed) .react button, .items:not(.feed) .react span { padding: 3px 6px; font-size: 12px; white-space: nowrap; }
+    .items:not(.feed):not(.songs) .card { position: relative; box-sizing: border-box; padding-right: 62px; min-height: 250px; }
+    .items:not(.feed):not(.songs) .card:not(.fun) { width: 270px; }
+    .items:not(.feed):not(.songs) .react { position: absolute; top: 10px; right: 6px; width: 50px; margin: 0; flex-direction: column; align-items: stretch; gap: 5px; }
+    .items:not(.feed):not(.songs) .react button, .items:not(.feed):not(.songs) .react span { padding: 6px 2px; font-size: 12px; text-align: center; }
+    .items:not(.feed):not(.songs) .card { padding-right: 10px; }
+    .items:not(.feed):not(.songs) .card > img ~ .react { top: 188px; }
+    .items:not(.feed):not(.songs) .card > :not(img):not(.react) { margin-right: 56px; }
+    .items:not(.feed):not(.songs) .card:has(> img) { min-height: 385px; }
+    body, button, input, select, textarea { font-family: var(--font, sans-serif); }
+    body:not(.reel) { background: var(--back, #f0f2f5); background-attachment: fixed; min-height: 100vh; }
+    body.dark:not(.reel) { color: white; }
+    body.dark .card, body.dark .row, body.dark .auth, body.dark #settings, body.dark nav { color: #111; }
+    .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .swatches button { height: 40px; border: 1px solid #999; border-radius: 10px; }
+    .design { width: 100%; text-align: center; flex-shrink: 0; }
+    .design input[type=file] { max-width: 100%; font-size: 12px; }
+    #panel:has(.tg) { max-width: 1000px; }
+    .tg { display: flex; height: calc(100vh - 160px); min-height: 360px; border-radius: 12px; overflow: hidden; background: white; color: #111; text-align: left; }
+    .tgList { width: 300px; overflow-y: auto; border-right: 1px solid #ddd; }
+    .tgList > input { box-sizing: border-box; width: calc(100% - 16px); margin: 8px; }
+    .tgList .chat.row { margin: 0; border-radius: 0; }
+    .tgMain { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--back, linear-gradient(135deg,#a8c97f,#dfe8a8)); }
+    .tgMain > span { margin: auto; background: #0005; color: white; padding: 6px 12px; border-radius: 14px; }
+    .tgHead, .tgFoot { display: flex; align-items: center; gap: 8px; padding: 8px; background: white; }
+    .tgFoot input { flex: 1; min-width: 0; margin: 0; }
+    .tgMain .chatBox { flex: 1; height: auto; min-height: 0; color: #111; }
+    @media (max-width: 700px) { .tgList { width: 100%; } .tgMain { display: none; } .tg.open .tgList { display: none; } .tg.open .tgMain { display: flex; } }
+    .tg { margin-top: 12px; }
+    .tgList { overflow-x: hidden; }
+    .tgList > button:not(.row) { display: block; margin: 8px auto 0; }
+    .chatBox .bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .bubble img, .bubble video { width: auto; max-width: 100%; height: auto; max-height: 220px; display: block; }
+    .bubble audio { width: 220px; max-width: 100%; }
+    .tgFoot button { padding: 8px 10px; background: none; color: #111; font-size: 20px; }
+    .emojis { background: white; padding: 4px; text-align: center; }
+    .emojis button { background: none; font-size: 20px; padding: 4px; }
+    body.chatting { overflow: hidden; }
+    body.chatting .tg { position: fixed; top: var(--navh, 64px); left: 0; right: 0; bottom: 0; height: auto; min-height: 0; margin: 0; border-radius: 0; z-index: 4; }
+    body.chatting #chip, body.chatting h1 { display: none !important; }
+    .tgList input { box-sizing: border-box; max-width: calc(100% - 16px); }
+    .time { display: block; text-align: right; font-size: 10px; color: #6a7f6a; margin-top: 2px; }
+    .day { align-self: center; background: #0004; color: white; font-size: 12px; border-radius: 12px; padding: 3px 10px; margin: 8px 0; }
+    .tgInfo { display: none; width: 270px; border-left: 1px solid #ddd; text-align: center; padding-top: 24px; }
+    .dot.big { display: inline-block; width: 90px; height: 90px; line-height: 90px; font-size: 38px; }
+    @media (min-width: 1000px) { .tg.open .tgInfo { display: block; } }
+    #slideBar { margin-top: 14px; }
+    #settings { width: 300px; }
+    .settingList { width: 100%; text-align: left; flex-shrink: 0; }
+    .settingList details { border-bottom: 1px solid #ddd; padding: 4px 0; }
+    .settingList summary { cursor: pointer; padding: 10px 6px; list-style: none; }
+    .settingList label { display: flex; gap: 8px; padding: 6px; }
+    .settingList label input { margin: 0; }
+    #settings .settingList #account { margin: 8px 0; }
+    html, body { margin: 0 !important; }
+    body { padding: 0 10px 20px !important; }
+    nav { margin: 0 -10px 12px !important; top: 0 !important; }
+    html:has(body.chatting) { overflow: hidden; }
+    body.chatting { padding: 0 !important; min-height: 0 !important; }
+    body.chatting nav { position: fixed; left: 0; right: 0; margin: 0 !important; }
+    body.chatting #message:empty, body.chatting #account { display: none; }
+    body.chatting .tg { top: var(--navh, 56px) !important; right: 0 !important; bottom: 0 !important; left: 0 !important; width: 100%; max-width: none; }
+    body.chatting #panel { max-width: none !important; margin: 0; }
+    body.chatting #settings #account { display: inline-flex; }
+    #sub { display: flex; flex-wrap: wrap; justify-content: center; }
+    .items .card.service > .price { display: none !important; }
+    nav button[data-tab="msg"] { position: relative; }
+    nav button[data-tab="msg"][data-count]::after { background: #1e88e5; }
+    .unread { background: #1e88e5; color: white; border-radius: 12px; padding: 2px 8px; font-size: 12px; }
+    .tools { margin-left: auto; }
+    .tools button, .chatMenu button { background: none; color: #111; }
+    .chatMenu { background: white; text-align: right; }
+    #vbar { display: none; }
+    body.reel { background: #161211 !important; }
+    body.reel nav { background: #000; }
+    body.reel nav button { color: #eee; }
+    body.reel nav button span { color: #eee; }
+    body.reel #vbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 4px; accent-color: #fe2c55; }
+    body.reel #chip { display: none !important; }
+    body.reel .items.feed { height: calc(100vh - 140px); }
+    @media (min-width: 900px) {
+      body.reel { padding-left: 230px !important; }
+      body.reel nav { position: fixed; top: 0; bottom: 0; left: 0; width: 220px; margin: 0 !important; padding: 56px 8px 0 !important; flex-direction: column; justify-content: flex-start; }
+      body.reel nav button { flex: 0 0 auto !important; max-width: none !important; display: flex; align-items: center; gap: 14px; padding: 10px; border: none; text-align: left; }
+      body.reel nav button span { display: inline; font-size: 16px; font-weight: bold; }
+      body.reel nav button.active span { color: #fe6b81; }
+      body.reel #vbar { left: 220px; width: calc(100% - 220px); }
+      body.reel #reelBar button:nth-child(-n+2) { position: fixed; right: 24px; top: 34%; width: 48px; height: 48px; border-radius: 50%; }
+      body.reel #reelBar button:nth-child(2) { top: 44%; }
+    }
+    #items .card > .followRow { display: flex !important; align-items: center; gap: 8px; margin: 8px 0 0; }
+    #items:not(.photo-only):not(.feed) .card > .followRow { display: none !important; }
+    #items .followRow .mini { width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 50%; background: #c0392b; color: white; flex-shrink: 0; }
+    #items .followRow button { background: #fe2c55; color: white; border-radius: 16px; padding: 4px 12px; font-size: 13px; }
+    #items .followRow button.followed { background: #777; }
+    #items.feed .card > .followRow { position: absolute; left: 12px; bottom: 72px; color: white; text-shadow: 0 1px 4px black; z-index: 2; }
+    #texts .card.post { padding: 12px; text-align: left; width: auto; }
+    .postHead { display: flex; align-items: center; gap: 10px; }
+    .postHead .dot { width: 40px; height: 40px; line-height: 40px; font-size: 18px; }
+    .postHead small { color: #65676b; }
+    #texts .post button.link { background: none; color: #1877f2; font-weight: bold; padding: 0 8px; }
+    #texts .post button.dots { margin: 0 0 0 auto; background: none; color: #444; }
+    .postMenu { margin-left: auto; width: 230px; background: white; box-shadow: 0 2px 14px #0004; border-radius: 10px; padding: 6px; }
+    #texts .postMenu button { display: block; width: 100%; text-align: left; background: none; color: #111; margin: 0; }
+    .postPic { width: 100% !important; height: auto !important; max-height: 420px; object-fit: contain; border-radius: 8px; }
+    #items:not(.feed):not(.songs) .card { padding: 10px 10px 10px 10px !important; }
+    #items:not(.feed):not(.songs) .card > :not(img):not(.react) { margin-right: 64px !important; }
+    #items:not(.feed):not(.songs) .card > .react { width: 56px; right: 6px; }
+    #items:not(.feed):not(.songs) .react button, #items:not(.feed):not(.songs) .react span { white-space: normal; font-size: 11px; line-height: 1.3; padding: 6px 2px; overflow: hidden; }
+  </style>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjMGE3ZDMyIi8+CjxwYXRoIGQ9Ik0xNDAgMzk2IEwyNTYgMTE2IEwzNzIgMzk2IE0xODggMjkyIEgzMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1MiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abyssinica+SIL&family=Noto+Sans+Ethiopic&family=Noto+Serif+Ethiopic&display=swap">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a7d32">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");</script>
+</head>
+<body>
+  <script>document.body.classList.add("locked")</script>
+  <div id="splash" style="position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjMGE3ZDMyIi8+CjxwYXRoIGQ9Ik0xNDAgMzk2IEwyNTYgMTE2IEwzNzIgMzk2IE0xODggMjkyIEgzMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1MiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" alt="A" style="width:150px;height:150px"><b style="font:bold 34px sans-serif;margin-top:16px;text-shadow:0 0 2px #0005"><span style="color:#078930">ዓለም</span><span style="color:#fcdd09">እ</span><span style="color:#da121a">ሸት</span></b>
+  </div>
+  <script>setTimeout(function(){var e=document.getElementById("splash");e.style.opacity=0;setTimeout(function(){e.remove()},700)},2000)</script>
+  <nav>
+    <button data-tab="home" class="active" onclick="showTab('home')">🏠<span>መነሻ</span></button>
+    <button data-tab="photo" onclick="showTab('photo')">📷<span>ፎቶ</span></button>
+    <button data-tab="video" onclick="showTab('video')">🎬<span>ቪዲዮ</span></button>
+    <button data-tab="music" onclick="showTab('music')">🎵<span>ሙዚቃ</span></button>
+    <button data-tab="text" onclick="showTab('text')">✍️<span>ጽሑፍ</span></button>
+    <button data-tab="post" onclick="showTab('post')">➕<span>ለጥፍ</span></button>
+    <button data-tab="msg" onclick="openPanel('msg')">💬<span>መልዕክት</span></button>
+    <button data-tab="news" onclick="openPanel('news')">🔔<span>ማሳወቂያ</span></button>
+  </nav>
+  <button id="menuBtn" type="button" onclick="toggleSettings()">☰</button>
+  <div id="settings" style="display:none; text-align:center">
+    <div class="side-menu">
+      <button onclick="openPanel('friends')">👫 ጓደኞች</button>
+      <button onclick="openPanel('saved')">🔖 የተቀመጡ</button>
+      <button onclick="openPanel('profile')">👤 ፕሮፋይል</button>
+      <button onclick="openPanel('groups')">👥 ቡድኖች</button>
+      <button onclick="openPanel('apps')">🔳 ማውጫ</button>
+    </div>
+    <h2>⚙️ <span>ቅንብር</span></h2>
+    <h3>ቋንቋ / Language</h3>
+    <select id="lang" onchange="setLang(this.value)"><option value="am">አማርኛ</option><option value="en">English</option></select>
+    <div id="account" hidden>
+    <b id="avatar"></b><span id="who"></span><button onclick="signOut()">ውጣ</button>
+  </div>
+  </div>
+  <h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjMGE3ZDMyIi8+CjxwYXRoIGQ9Ik0xNDAgMzk2IEwyNTYgMTE2IEwzNzIgMzk2IE0xODggMjkyIEgzMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1MiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" alt="" style="width:64px;height:64px;display:block;margin:0 auto 6px">እናት ገበያ</h1>
+  <div id="sub">
+    <button class="on" onclick="pickSeller(this, '')">ሁሉም</button>
+    <button onclick="pickSeller(this, 'ሱቅ')">🏪 ሱቅ</button>
+    <button onclick="pickSeller(this, 'የግል ሻጭ')">👤 የግል ሻጭ</button>
+    <button onclick="pickSeller(this, 'ባለሙያ')">👷 ባለሙያ</button>
+    <button onclick="pickSeller(this, 'አከፋፋይ')">📦 አከፋፋይ</button>
+    <button onclick="pickSeller(this, 'ዴሊቨሪ')">🚚 ዴሊቨሪ</button>
+  </div>
+    <p id="message"></p>
+
+  <div id="loggedOut">
+    <div class="auth">
+      <p>
+        <button id="modeIn" class="on" onclick="authMode(false)">ግባ</button>
+        <button id="modeUp" onclick="authMode(true)">አካውንት ፍጠር</button>
+      </p>
+      <input id="email" type="email" placeholder="Email">
+      <input id="password" type="password" placeholder="Password (ቢያንስ 6)">
+      <input id="password2" type="password" placeholder="Password ድገም" style="display:none">
+      <button id="authGo" onclick="submitAuth()">ግባ</button>
+    </div>
+  </div>
+
+  <div id="loggedIn" hidden>
+    <h3>አዲስ ዕቃ ጨምር</h3>
+    <p>ምን መለጠፍ ትፈልጋለህ?<br>
+      <button onclick="pickKind('photo')">📷 ፎቶ</button>
+      <button onclick="pickKind('video')">🎬 ቪዲዮ</button>
+      <button onclick="pickKind('audio')">🎵 ሙዚቃ</button>
+    </p>
+    <label id="funRow"><input type="checkbox" id="fun" onchange="funMode()"> 🎉 ለመዝናኛ (የማይሸጥ)</label><br>
+    <select id="genre" style="display:none"><option>ሙዚቃ</option><option>የኦርቶዶክስ መዝሙር</option><option>መንዙማ</option><option>ሌላ</option></select>
+    <select id="sellerType"><option>የግል ሻጭ</option><option>ሱቅ</option><option>ባለሙያ</option><option>አከፋፋይ</option><option>ዴሊቨሪ</option></select>
+    <input id="shopName" placeholder="የሱቅ ስም (ሱቅ ከሆነ)">
+    <input id="name" placeholder="የዕቃ ስም">
+    <input id="price" type="number" placeholder="ዋጋ">
+    <select id="category">
+      <option>ልብስ</option><option>ጫማ</option><option>እንስሳት</option><option>ኤሌክትሮኒክስ</option><option>ሌላ</option>
+    </select>
+    <input id="place" placeholder="ቦታ">
+    <input id="phone" placeholder="ስልክ">
+    <br>
+    <label>ፎቶ፦ <input id="photo" type="file" accept="image/*"></label>
+    <label>ቪዲዮ፦ <input id="video" type="file" accept="video/*"></label>
+    <label>ድምፅ/ሙዚቃ፦ <input id="audio" type="file" accept="audio/*"></label>
+    <button onclick="addItem()">ጨምር</button>
+  </div>
+  <p>
+    <input id="search" placeholder="ስም ወይም ቦታ ፈልግ..." oninput="filterItems()">
+    <select id="filter" onchange="filterItems()">
+      <option value="">ሁሉም ምድብ</option>
+      <option>ልብስ</option><option>ጫማ</option><option>እንስሳት</option><option>ኤሌክትሮኒክስ</option><option>ሌላ</option>
+    </select>
+  </p>
+  <div id="slideBar" style="display:none; text-align:center">
+    <label class="addPic">📷 ፎቶ ጨምር<input type="file" accept="image/*" multiple hidden onchange="addPhotos(this)"></label>
+    <button onclick="startShow()">▶ ስላይድ አጫውት</button>
+    <label>🎵 የራስህ ማጀቢያ፦ <input type="file" accept="audio/*" onchange="pickMusic(this)"></label>
+  </div>
+  <div id="musicBar" style="display:none; text-align:center">
+    <button class="on" onclick="pickGenre(this, '')">ሁሉም</button>
+    <button onclick="pickGenre(this, 'ሙዚቃ')">🎵 ሙዚቃ</button>
+    <button onclick="pickGenre(this, 'የኦርቶዶክስ መዝሙር')">⛪ የኦርቶዶክስ መዝሙር</button>
+    <button onclick="pickGenre(this, 'መንዙማ')">🕌 መንዙማ</button>
+    <button onclick="pickGenre(this, 'ሌላ')">ሌላ</button>
+    <div id="demos"></div>
+  </div>
+  <div id="panel" style="display:none"></div>
+  <div id="sheet" style="display:none"></div>
+  <button id="chip" style="display:none" onclick="openPanel('profile')"></button>
+  <div class="items" id="items"></div>
+  <div id="reelBar" style="display:none">
+    <button onclick="move(-1)">▲</button><button onclick="move(1)">▼</button>
+    <label>Auto scroll <input type="checkbox" id="auto" checked onchange="showTab('video')"></label>
+    <button id="speedBtn" onclick="changeSpeed()">1x</button>
+    <button id="muteBtn" onclick="toggleMute()">🔇</button>
+  </div>
+  <div id="show" style="display:none">
+    <img id="slide" alt="">
+    <p id="caption"></p>
+    <button onclick="stopShow()">✕ ዝጋ</button>
+  </div>
+
+  <div id="textArea" style="display:none">
+    <textarea id="textInput" maxlength="1000" rows="4" placeholder="ምን ማጋራት ትፈልጋለህ?"></textarea><br>
+    <label class="addPic">📷 ፎቶ<input id="textPhoto" type="file" accept="image/*" hidden onchange="document.getElementById('picked').textContent=this.files[0]?this.files[0].name:''"></label>
+    <button onclick="addText()">አጋራ</button> <small id="picked" class="body"></small>
+    <div id="texts"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script>
+    const db = window.supabase.createClient(
+      "https://cunsrmlxsvipqzvbajgk.supabase.co",
+      "sb_publishable_KdT0s_4to3n2G3wgWeJKtA_JpkBIMD8"
+    );
+    let user = null;
+    let renewed = 0;
+    let tab = "home";
+    let seller = "";
+    let reactions = [];
+    let names = {}, following = [];
+    let comments = [];
+    function pickSeller(button, value) {
+      seller = value;
+      document.querySelectorAll("#sub button").forEach(function (b) { b.classList.toggle("on", b === button); });
+      filterItems();
+    }
+    const watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.muted = muted; e.target.play().catch(function () { e.target.muted = true; e.target.play().catch(function () {}); }); }
+        else e.target.pause();
+      });
+    }, { threshold: 0.6 });
+
+    function showTab(name) {
+      document.body.classList.remove("chatting");
+      $("sheet").style.display = "none";
+      tab = name;
+      $("panel").style.display = "none";
+      $("items").classList.toggle("feed", tab === "video");
+      $("items").classList.toggle("songs", tab === "music");
+      $("musicBar").style.display = tab === "music" ? "" : "none";
+      document.body.classList.toggle("reel", tab === "video");
+      $("reelBar").style.display = tab === "video" ? "flex" : "none";
+      document.querySelectorAll("#items video").forEach(function (v) {
+        v.controls = tab !== "video";
+        v.onclick = tab === "video" ? function () { if (v.paused) v.play(); else v.pause(); } : null;
+        v.onended = function () { if (tab === "video") move(1); };
+        v.loop = !(tab === "video" && $("auto").checked);
+        v.playbackRate = tab === "video" ? speed : 1;
+      });
+      $("slideBar").style.display = tab === "photo" ? "" : "none";
+      $("items").classList.toggle("photo-only", tab === "photo");
+      $("sub").style.display = tab === "home" ? "" : "none";
+      $("search").parentElement.style.display = tab === "home" ? "" : "none";
+      $("items").style.display = tab === "post" || tab === "text" || tab === "settings" ? "none" : "";
+      $("textArea").style.display = tab === "text" ? "" : "none";
+      
+      if (tab === "text") loadTexts();
+      const plain = tab === "home" || tab === "post";
+      $("loggedOut").style.display = plain ? "" : "none";
+      document.querySelector("h1").style.display = tab === "home" ? "" : "none";
+            say("");
+      if (tab !== "home") { $("search").value = ""; $("filter").value = ""; }
+      $("loggedIn").style.display = tab === "post" ? "" : "none";
+      document.querySelectorAll("nav button").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      filterItems();
+    }
+
+    function $(id) { return document.getElementById(id); }
+    function toggleSettings() {
+      $("settings").style.display = $("settings").style.display === "none" ? "" : "none";
+    }
+    let kindNow = "photo";
+    function funMode() {
+      const fun = $("fun").checked && kindNow !== "audio";
+      ["sellerType", "shopName", "name", "price", "category", "place", "phone"].forEach(function (id) {
+        $(id).style.display = fun ? "none" : "";
+      });
+    }
+    function pickKind(kind) {
+      kindNow = kind;
+      $("funRow").style.display = kind === "audio" ? "none" : "";
+      funMode();
+      $("genre").style.display = kind === "audio" ? "" : "none";
+      ["photo", "video", "audio"].forEach(function (id) {
+        const show = id === kind || (kind === "audio" && id === "photo") || (kind === "photo" && id !== "photo") || (kind === "video" && id === "photo");
+        $(id).parentElement.style.display = show ? "" : "none";
+        if (!show) $(id).value = "";
+      });
+    }
+    function say(text) {
+      if (/JWT expired/i.test(text)) {
+        // መጀመሪያ ሳያስወጣ መግቢያውን ለማደስ ይሞክራል
+        if (Date.now() - renewed < 60000) { $("message").textContent = "የስልክህን ሰዓትና ቀን አስተካክል"; return; }
+        renewed = Date.now();
+        db.auth.refreshSession().then(function (result) {
+          if (!result.error) { loadItems(); return; }
+          // ኢንተርኔት ከሌለ አያስወጣም
+          if (/fetch|network/i.test(result.error.message)) { $("message").textContent = "ኢንተርኔት ተመልከት"; return; }
+          $("message").textContent = "ጊዜው አልፏል፤ እንደገና ግባ";
+          db.auth.signOut({ scope: "local" });
+        });
+        return;
+      }
+      $("message").textContent = text;
+    }
+    function make(tag, text) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      return el;
+    }
+
+    let creating = false;
+    function authMode(up) {
+      creating = up;
+      $("modeUp").classList.toggle("on", up);
+      $("modeIn").classList.toggle("on", !up);
+      $("password2").style.display = up ? "" : "none";
+      $("authGo").textContent = up ? "አካውንት ፍጠር" : "ግባ";
+      say("");
+    }
+    function submitAuth() {
+      if (!$("email").value || $("password").value.length < 6) { say("Email እና ቢያንስ 6 ፊደል password ጻፍ"); return; }
+      if (creating && $("password").value !== $("password2").value) { say("ሁለቱ password አይመሳሰሉም"); return; }
+      if (creating) signUp(); else signIn();
+    }
+
+    async function signUp() {
+      const { error } = await db.auth.signUp({ email: $("email").value, password: $("password").value });
+      say(error ? error.message : "ተመዝግበሃል!");
+    }
+    async function signIn() {
+      const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
+      say(error ? error.message : "");
+    }
+    async function signOut() { await db.auth.signOut(); }
+
+    async function loadItems() {
+      const { data, error } = await db.from("items").select("*").order("created_at", { ascending: false });
+      if (error) { say(error.message); return; }
+      const votes = await db.from("reactions").select("item_id,user_id,value");
+      reactions = votes.data || [];
+      if (user) {
+        try {
+          names = {};
+          ((await db.from("profiles").select("id,name")).data || []).forEach(function (p) { names[p.id] = p.name.split("@")[0]; });
+          following = ((await db.from("follows").select("followed").eq("follower", user.id)).data || []).map(function (f) { return f.followed; });
+        } catch (e) {}
+      }
+      comments = (await db.from("comments").select("item_id")).data || [];
+      $("items").innerHTML = "";
+      data.forEach(showCard);
+      filterItems();
+    }
+
+    function showCard(item) {
+      const card = make("div", "");
+      card.className = "card";
+      card.dataset.category = item.category || "ሌላ";
+      card.dataset.seller = item.seller_type || "የግል ሻጭ";
+      card.dataset.genre = item.genre || "";
+      if (!Number(item.price) && /ባለሙያ|ዴሊቨሪ/.test(item.seller_type || "")) card.classList.add("service");
+      if (item.genre === "መዝናኛ") card.classList.add("fun");
+      card.dataset.words = (item.name + " " + (item.place || "")).toLowerCase();
+      if (item.photo) {
+        const img = make("img", "");
+        img.src = item.photo;
+        card.append(img);
+      }
+      const call = make("button", "ሻጩን አግኝ");
+      call.onclick = function () { if (call.dataset.shown) location.href = "tel:" + item.phone; call.dataset.shown = 1; call.textContent = "📞 " + item.phone; };
+      const msg = make("a", "✉️ መልዕክት ላክ");
+      msg.href = "#";
+      msg.onclick = function (e) {
+        e.preventDefault();
+        if (!user) { say("መጀመሪያ ግባ"); return; }
+        if (user.id === item.user_id) { toast("ይህ የራስህ ፖስት ነው"); return; }
+        showTab("settings");
+        $("panel").style.display = "";
+        openChat({ id: item.user_id, name: names[item.user_id] || "ሻጭ" });
+      };
+      msg.style.display = "block";
+      msg.style.marginTop = "10px";
+      card.append(
+        make("h2", item.name),
+        make("p", ({ "ሱቅ": "🏪 " + (item.shop_name || "ሱቅ"), "ባለሙያ": "👷 ባለሙያ", "አከፋፋይ": "📦 አከፋፋይ", "ዴሊቨሪ": "🚚 ዴሊቨሪ" })[item.seller_type] || "👤 የግል ሻጭ"),
+        make("p", "ምድብ፦ " + card.dataset.category),
+        Object.assign(make("p", "ዋጋ፦ " + Number(item.price).toLocaleString("en-US") + " ብር"), { className: "price" }),
+        make("p", "ቦታ፦ " + (item.place || "አልተገለጸም")),
+        call, msg
+      );
+      ["video", "audio"].forEach(function (type) {
+        if (!item[type]) return;
+        const player = make(type, "");
+        player.src = item[type];
+        player.controls = true;
+        player.preload = "metadata";
+        card.append(player);
+        if (type === "video") { player.playsInline = true; player.loop = true; watcher.observe(player); }
+      });
+      if (user && user.id === item.user_id) {
+        const edit = make("button", "ዋጋ ቀይር");
+        edit.className = "edit";
+        edit.style.marginTop = "8px";
+        edit.style.marginRight = "8px";
+        edit.onclick = async function () {
+          const price = prompt("አዲስ ዋጋ (ብር)፦", item.price);
+          if (!price || !(Number(price) > 0)) return;
+          const { error } = await db.from("items").update({ price: Number(price) }).eq("id", item.id);
+          if (error) say(error.message);
+          else loadItems();
+        };
+        const del = make("button", "አጥፋ");
+        del.className = "del";
+        del.style.background = "red";
+        del.style.marginTop = "8px";
+        del.onclick = async function () {
+          if (!confirm("ይጥፋ?")) return;
+          const { error } = await db.from("items").delete().eq("id", item.id);
+          if (error) say(error.message);
+          else { await removeFiles([item.video, item.audio]); loadItems(); }
+        };
+        card.append(edit, del);
+      }
+      card.append(reactionRow(item));
+      if (item.photo || item.video) card.append(followRow(item));
+      if (item.video) card.append(sideBar(item));
+      $("items").append(card);
+    }
+
+    function reactionRow(item) {
+      const row = make("div", "");
+      row.className = "react";
+      function draw() {
+        row.innerHTML = "";
+        [[1, "👍"], [-1, "👎"]].forEach(function (pair) {
+          const list = reactions.filter(function (r) { return r.item_id === item.id; });
+          const mine = list.find(function (r) { return user && r.user_id === user.id; });
+          const count = list.filter(function (r) { return r.value === pair[0]; }).length;
+          const b = make("button", pair[1] + " " + count);
+          if (mine && mine.value === pair[0]) b.className = "mine";
+          b.onclick = async function () {
+            if (!user) { say("መጀመሪያ ግባ"); return; }
+            const off = mine && mine.value === pair[0];
+            const next = { item_id: item.id, user_id: user.id, value: pair[0] };
+            const { error } = off
+              ? await db.from("reactions").delete().eq("item_id", item.id).eq("user_id", user.id)
+              : await db.from("reactions").upsert(next);
+            if (error) { say(error.message); return; }
+            reactions = reactions.filter(function (r) { return r !== mine; });
+            if (!off) reactions.push(next);
+            draw();
+          };
+          row.append(b);
+        });
+        const share = make("button", "↗ አጋራ");
+        share.onclick = async function () {
+          const url = location.protocol === "file:" ? "https://tranquil-froyo-5eb3ed.netlify.app" : location.origin;
+          try {
+            if (navigator.share) await navigator.share({ title: item.name, url: url });
+            else { await navigator.clipboard.writeText(item.name + " " + url); share.textContent = "✔ ተቀድቷል"; }
+          } catch (e) {}
+        };
+        const owner = user && user.id === item.user_id;
+        const stock = make(owner ? "button" : "span", item.available === false ? "❌ ተሸጧል" : "✅ አለ");
+        if (owner) stock.onclick = async function () {
+          const value = item.available === false;
+          const { error } = await db.from("items").update({ available: value }).eq("id", item.id);
+          if (error) { say(error.message); return; }
+          item.available = value;
+          draw();
+        };
+        share.textContent = "↗";
+        const chat = make("button", "💬");
+        chat.title = "መልዕክት ጻፍ";
+        chat.onclick = async function () {
+          if (!user) { say("መጀመሪያ ግባ"); return; }
+          if (owner) { toast("ይህ የራስህ ፖስት ነው"); return; }
+          showTab("settings");
+          $("panel").style.display = "";
+          openChat({ id: item.user_id, name: names[item.user_id] || "ሻጭ" });
+        };
+        row.append(share, stock, chat);
+      }
+      draw();
+      return row;
+    }
+
+    function picture(file) {
+      return new Promise(function (done) {
+        const img = new Image();
+        img.onload = function () {
+          const c = document.createElement("canvas");
+          c.width = Math.min(700, img.width);
+          c.height = img.height * c.width / img.width;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          done(c.toDataURL("image/jpeg", 0.7));
+        };
+        img.onerror = function () { done(null); };
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    function photoOf(data) {
+      const img = make("img", "");
+      img.src = data;
+      img.className = "postPic";
+      return img;
+    }
+    function stored(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; } }
+    function keep(key, id) { try { localStorage.setItem(key, JSON.stringify(stored(key).concat(id))); } catch (e) {} }
+    async function loadTexts() {
+      const { data, error } = await db.from("texts").select("*").order("created_at", { ascending: false }).limit(50);
+      if (error) { say(error.message); return; }
+      if (user) {
+        const people = (await db.from("profiles").select("id,name")).data || [];
+        people.forEach(function (p) { names[p.id] = p.name.split("@")[0]; });
+      }
+      $("texts").innerHTML = "";
+      const hidden = stored("hiddenPosts");
+      data.filter(function (t) { return hidden.indexOf(t.id) < 0; }).forEach(function (t) {
+        const card = make("div", ""), head = make("div", ""), who = make("div", ""), menu = make("div", "");
+        card.className = "card post";
+        head.className = "postHead";
+        menu.className = "postMenu";
+        menu.style.display = "none";
+        const name = names[t.user_id] || "ተጠቃሚ", face = make("span", name[0].toUpperCase()), title = make("b", name);
+        face.className = "dot";
+        title.className = "body";
+        const line = make("div", "");
+        line.append(title);
+        if (user && t.user_id !== user.id) {
+          const on = following.indexOf(t.user_id) >= 0;
+          const follow = button(on ? "✔ እየተከተልክ" : "ተከተል", async function () {
+            const now = following.indexOf(t.user_id) >= 0;
+            const { error } = now
+              ? await db.from("follows").delete().eq("follower", user.id).eq("followed", t.user_id)
+              : await db.from("follows").insert({ followed: t.user_id });
+            if (error) { say(error.message); return; }
+            following = now ? following.filter(function (id) { return id !== t.user_id; }) : following.concat(t.user_id);
+            loadTexts();
+          });
+          follow.className = "link";
+          line.append(follow);
+        }
+        who.append(line, make("small", new Date(t.created_at).toLocaleString()));
+        const dots = button("•••", function () { menu.style.display = menu.style.display === "none" ? "" : "none"; });
+        dots.className = "dots";
+        head.append(face, who, dots);
+        menu.append(button("➕ ይስበኛል", function () { menu.style.display = "none"; toast("ተቀምጧል"); }),
+          button("➖ አይስበኝም", function () { keep("hiddenPosts", t.id); card.remove(); }),
+          button("🔖 ፖስቱን አስቀምጥ", function () { keep("savedPosts", t.id); menu.style.display = "none"; toast("ተቀምጧል"); }),
+          button("❗ ጠቁም (Report)", async function () {
+            if (!user) return;
+            const { error } = await db.from("reports").insert({ text_id: t.id });
+            menu.style.display = "none";
+            toast(error ? error.message : "ተልኳል");
+          }),
+          button("↗ አጋራ", async function () {
+            try {
+              if (navigator.share) await navigator.share({ text: t.body });
+              else { await navigator.clipboard.writeText(t.body); toast("✔ ተቀድቷል"); }
+            } catch (e) {}
+          }));
+        if (user && user.id === t.user_id) menu.append(button("🗑 አጥፋ", async function () {
+          if (!confirm("ይጥፋ?")) return;
+          const { error } = await db.from("texts").delete().eq("id", t.id);
+          if (error) say(error.message); else loadTexts();
+        }));
+        const body = make("p", t.body);
+        body.className = "body";
+        card.append(head, menu, body);
+        if (t.photo && t.photo.indexOf("data:image/") === 0) card.append(photoOf(t.photo));
+        $("texts").append(card);
+      });
+    }
+
+    async function addText() {
+      if (!user) { say("ለመጻፍ መጀመሪያ በመነሻ ግባ"); return; }
+      const body = $("textInput").value.trim(), file = $("textPhoto").files[0];
+      if (!body && !file) return;
+      const row = { body: body };
+      if (file) {
+        row.photo = await picture(file);
+        if (!row.photo) { say("ፎቶው አልተከፈተም"); return; }
+      }
+      const { error } = await db.from("texts").insert(row);
+      if (error) { say(error.message); return; }
+      $("textInput").value = $("textPhoto").value = "";
+      $("picked").textContent = "";
+      say("");
+      loadTexts();
+    }
+
+    let timer = null, index = 0, slides = [];
+    const music = new Audio();
+    music.loop = true;
+    let ownMusic = "";
+    function pickMusic(input) { ownMusic = input.files[0] ? URL.createObjectURL(input.files[0]) : ""; }
+
+    function nextSlide() {
+      const item = slides[index % slides.length];
+      const img = $("slide");
+      img.className = "";
+      void img.offsetWidth;
+      img.src = item.img;
+      img.className = "fx" + (index % 4);
+      $("caption").textContent = item.name;
+      const sound = ownMusic || item.audio;
+      if (!sound) music.pause();
+      else if (music.dataset.sound !== sound) {
+        music.dataset.sound = sound;
+        music.src = sound;
+        music.play().catch(function () {});
+      } else if (music.paused) music.play().catch(function () {});
+      index++;
+    }
+    function startShow() {
+      slides = Array.from(document.querySelectorAll("#items .card")).filter(function (c) {
+        return c.style.display !== "none" && c.querySelector("img");
+      }).map(function (c) {
+        const audio = c.querySelector("audio");
+        return { img: c.querySelector("img").src, name: c.querySelector("h2").textContent, audio: audio ? audio.src : "" };
+      });
+      if (!slides.length) { say("ፎቶ የለም"); return; }
+      index = 0;
+      $("show").style.display = "flex";
+      nextSlide();
+      timer = setInterval(nextSlide, 5000);
+    }
+    function stopShow() {
+      clearInterval(timer);
+      music.pause();
+      $("show").style.display = "none";
+    }
+
+    let muted = true, speed = 1;
+    function videos() {
+      return Array.from(document.querySelectorAll("#items .card")).filter(function (c) {
+        return c.style.display !== "none" && c.querySelector("video");
+      });
+    }
+    function move(step) {
+      const list = videos(), top = $("items").getBoundingClientRect().top;
+      let now = 0;
+      list.forEach(function (c, i) {
+        if (Math.abs(c.getBoundingClientRect().top - top) < Math.abs(list[now].getBoundingClientRect().top - top)) now = i;
+      });
+      if (list.length) list[(now + step + list.length) % list.length].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function changeSpeed() {
+      speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
+      $("speedBtn").textContent = speed + "x";
+      document.querySelectorAll("#items video").forEach(function (v) { v.playbackRate = speed; });
+    }
+    function toggleMute() {
+      muted = !muted;
+      $("muteBtn").textContent = muted ? "🔇" : "🔊";
+      document.querySelectorAll("#items video").forEach(function (v) { v.muted = muted; });
+    }
+    function label(b, icon, text) {
+      b.innerHTML = "";
+      b.append(make("span", icon), make("small", String(text)));
+    }
+    async function openComments(item, updateCount) {
+      const { data, error } = await db.from("comments").select("*").eq("item_id", item.id).order("id");
+      if (error) { say(error.message); alert(error.message); return; }
+      const sheet = $("sheet");
+      sheet.innerHTML = "";
+      sheet.style.display = "flex";
+      const close = make("button", "✕");
+      close.onclick = function () { sheet.style.display = "none"; };
+      const head = make("div", "");
+      head.className = "head";
+      head.append(make("b", "አስተያየቶች (" + data.length + ")"), close);
+      const list = make("div", "");
+      list.className = "list";
+      function refresh() {
+        comments = comments.filter(function (c) { return c.item_id !== item.id; });
+        data.forEach(function () { comments.push({ item_id: item.id }); });
+        updateCount();
+        openComments(item, updateCount);
+      }
+      data.forEach(function (c) {
+        const row = make("div", ""), body = make("p", c.body);
+        body.className = "body";
+        row.append(make("b", c.author || "ተጠቃሚ"), body);
+        if (user && user.id === c.user_id) {
+          const del = make("button", "አጥፋ");
+          del.onclick = async function () {
+            const { error } = await db.from("comments").delete().eq("id", c.id);
+            if (error) { alert(error.message); return; }
+            data.splice(data.indexOf(c), 1);
+            refresh();
+          };
+          row.append(del);
+        }
+        list.append(row);
+      });
+      if (!data.length) list.append(make("p", "ገና አስተያየት የለም"));
+      const input = make("input", "");
+      input.placeholder = user ? "አስተያየት ጻፍ..." : "ለመጻፍ መጀመሪያ ግባ";
+      input.maxLength = 500;
+      input.disabled = !user;
+      const send = make("button", "ላክ");
+      send.onclick = async function () {
+        if (!user || !input.value.trim()) return;
+        send.disabled = true;
+        const name = (user.user_metadata || {}).name || user.email.split("@")[0];
+        const { error } = await db.from("comments").insert({ item_id: item.id, body: input.value.trim(), author: name });
+        if (error) { send.disabled = false; alert(error.message); return; }
+        data.push({});
+        refresh();
+      };
+      const foot = make("div", "");
+      foot.className = "foot";
+      foot.append(input, send);
+      sheet.append(head, list, foot);
+    }
+    function showSaved() {
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem("saved")) || []; } catch (e) {}
+      $("panel").append(make("h3", "🔖 የተቀመጡ"));
+      if (!saved.length) { $("panel").append(make("p", "ገና ያስቀመጥከው የለም")); return; }
+      db.from("items").select("id,name,price").order("id", { ascending: false }).then(function (result) {
+        (result.data || []).filter(function (i) { return saved.includes(i.id); }).forEach(function (i) {
+          const row = button(i.name + " — " + Number(i.price).toLocaleString("en-US") + " ብር", function () { showTab("video"); });
+          row.className = "row";
+          $("panel").append(row);
+        });
+      });
+    }
+    function sideBar(item) {
+      const side = make("div", "");
+      side.className = "side";
+      function likes() { return reactions.filter(function (r) { return r.item_id === item.id && r.value === 1; }); }
+      function isMine(r) { return user && r.user_id === user.id; }
+      const like = make("button", "");
+      function draw() { label(like, likes().some(isMine) ? "❤️" : "🤍", likes().length); }
+      like.onclick = async function () {
+        if (!user) { say("መጀመሪያ ግባ"); return; }
+        const on = likes().some(isMine);
+        const row = { item_id: item.id, user_id: user.id, value: 1 };
+        const { error } = on
+          ? await db.from("reactions").delete().eq("item_id", item.id).eq("user_id", user.id)
+          : await db.from("reactions").upsert(row);
+        if (error) { say(error.message); return; }
+        reactions = reactions.filter(function (r) { return !(r.item_id === item.id && isMine(r)); });
+        if (!on) reactions.push(row);
+        draw();
+      };
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem("saved")) || []; } catch (e) {}
+      const keep = make("button", "");
+      label(keep, saved.includes(item.id) ? "✅" : "🔖", saved.includes(item.id) ? "ተቀምጧል" : "አስቀምጥ");
+      keep.onclick = function () {
+        const on = saved.includes(item.id);
+        saved = on ? saved.filter(function (id) { return id !== item.id; }) : saved.concat(item.id);
+        try { localStorage.setItem("saved", JSON.stringify(saved)); } catch (e) {}
+        label(keep, on ? "🔖" : "✅", on ? "አስቀምጥ" : "ተቀምጧል");
+      };
+      const share = make("button", "");
+      label(share, "↗", "አጋራ");
+      share.onclick = async function () {
+        const url = location.protocol === "file:" ? "https://tranquil-froyo-5eb3ed.netlify.app" : location.origin;
+        try {
+          if (navigator.share) await navigator.share({ title: item.name, url: url });
+          else { await navigator.clipboard.writeText(url); label(share, "✔", "ተቀድቷል"); }
+        } catch (e) {}
+      };
+      draw();
+      const talk = make("button", "");
+      function count() { label(talk, "💬", comments.filter(function (c) { return c.item_id === item.id; }).length); }
+      count();
+      talk.onclick = function () { openComments(item, count); };
+      side.append(like, talk, keep, share);
+      return side;
+    }
+
+    let genre = "";
+    function pickGenre(button, value) {
+      genre = value;
+      document.querySelectorAll("#musicBar > button").forEach(function (b) { b.classList.toggle("on", b === button); });
+      $("demos").style.display = value === "" || value === "ሙዚቃ" ? "" : "none";
+      filterItems();
+    }
+    // በኮምፒውተር የተሠራ ናሙና ዜማ (የማንም ዘፈን አይደለም)
+    function tune(notes) {
+      const rate = 8000, len = rate / 2, size = notes.length * len;
+      const view = new DataView(new ArrayBuffer(44 + size * 2));
+      function text(at, t) { for (let i = 0; i < t.length; i++) view.setUint8(at + i, t.charCodeAt(i)); }
+      text(0, "RIFF"); view.setUint32(4, 36 + size * 2, true); text(8, "WAVEfmt ");
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      text(36, "data"); view.setUint32(40, size * 2, true);
+      for (let i = 0; i < size; i++) {
+        const fade = 1 - (i % len) / len;
+        view.setInt16(44 + i * 2, Math.sin(2 * Math.PI * notes[Math.floor(i / len)] * i / rate) * fade * 9000, true);
+      }
+      return URL.createObjectURL(new Blob([view], { type: "audio/wav" }));
+    }
+    [["ናሙና ዜማ 1", [262, 294, 330, 392, 440, 392, 330, 294, 262, 330, 392, 262]],
+     ["ናሙና ዜማ 2", [440, 392, 330, 294, 330, 392, 440, 523, 440, 392, 330, 440]]].forEach(function (d) {
+      const box = make("div", "");
+      box.className = "demo";
+      const player = make("audio", "");
+      player.controls = true;
+      player.src = tune(d[1]);
+      box.append(make("b", "🎶 " + d[0]), player);
+      $("demos").append(box);
+    });
+
+    function button(text, action) {
+      const b = make("button", text);
+      b.onclick = action;
+      return b;
+    }
+    function openPanel(name) {
+      showTab("settings");
+      $("settings").style.display = "none";
+      $("panel").style.display = "";
+      $("panel").innerHTML = "";
+      if (name === "groups") showGroups();
+      if (name === "news") showNews();
+      if (name === "msg") showChats();
+      document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
+      if (name === "profile") showProfile();
+      if (name === "saved") showSaved();
+      if (name === "friends") showFriends();
+      if (name === "apps") {
+        $("panel").append(make("h3", "ማውጫ"));
+        [["home", "🏠 መነሻ"], ["photo", "📷 ፎቶ"], ["video", "🎬 ቪዲዮ"], ["music", "🎵 ሙዚቃ"], ["text", "✍️ ጽሑፍ"], ["post", "➕ ለጥፍ"]].forEach(function (t) {
+          $("panel").append(button(t[1], function () { showTab(t[0]); }));
+        });
+      }
+    }
+    function avatar(info, name) {
+      const photo = /^data:image\//.test(info.photo || "");
+      const el = make(photo ? "img" : "div", photo ? "" : name[0].toUpperCase());
+      if (photo) el.src = info.photo;
+      el.className = "face";
+      return el;
+    }
+    function drawChip() {
+      $("chip").style.display = user ? "" : "none";
+      $("chip").innerHTML = "";
+      if (!user) return;
+      const info = user.user_metadata || {}, name = info.name || user.email.split("@")[0];
+      const label = make("span", name);
+      label.id = "who2";
+      $("chip").append(avatar(info, name), label);
+    }
+    function setPhoto(input) {
+      if (!input.files[0]) return;
+      const img = new Image();
+      img.onload = async function () {
+        const c = document.createElement("canvas"), side = Math.min(img.width, img.height);
+        c.width = c.height = 64;
+        c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 64, 64);
+        const { data, error } = await db.auth.updateUser({ data: { photo: c.toDataURL("image/jpeg", 0.6) } });
+        if (error) { say(error.message); return; }
+        user = data.user;
+        drawChip();
+        openPanel("profile");
+      };
+      img.src = URL.createObjectURL(input.files[0]);
+    }
+    async function showProfile() {
+      if (!user) { $("panel").append(make("p", "ፕሮፋይል ለማየት መጀመሪያ ግባ"), button("🏠 ወደ መግቢያ", function () { showTab("home"); })); return; }
+      const info = user.user_metadata || {};
+      const name = info.name || user.email.split("@")[0];
+      const face = avatar(info, name);
+      const pick = make("input", "");
+      pick.type = "file";
+      pick.accept = "image/*";
+      pick.onchange = function () { setPhoto(pick); };
+      $("panel").append(face, make("h3", name), make("p", user.email), make("p", "የፕሮፋይል ፎቶ ምረጥ፦"), pick);
+      const fields = [["name", "ስም"], ["phone", "ስልክ"], ["place", "ቦታ"]].map(function (f) {
+        const input = make("input", "");
+        input.placeholder = f[1];
+        input.value = info[f[0]] || "";
+        input.dataset.key = f[0];
+        input.className = "wide";
+        $("panel").append(input);
+        return input;
+      });
+      $("panel").append(button("አስቀምጥ", async function () {
+        const values = {};
+        fields.forEach(function (i) { values[i.dataset.key] = i.value.trim(); });
+        const { data, error } = await db.auth.updateUser({ data: values });
+        if (error) { say(error.message); return; }
+        user = data.user;
+        drawChip();
+        openPanel("profile");
+        say("ተቀምጧል");
+      }));
+      const { data, error } = await db.from("items").select("id,name,price").eq("user_id", user.id).order("id", { ascending: false });
+      if (error) { say(error.message); return; }
+      $("panel").append(make("h3", "የእኔ ፖስቶች (" + data.length + ")"));
+      data.forEach(function (item) {
+        const row = make("div", item.name + " — " + Number(item.price).toLocaleString("en-US") + " ብር");
+        row.className = "row";
+        $("panel").append(row);
+      });
+    }
+    function groupRow(g, text, time) {
+      const row = button("", function () { openGroup(g); });
+      row.className = "row chat";
+      const face = make("span", g.name[0]);
+      face.className = "dot";
+      const mid = make("span", "");
+      mid.className = "mid";
+      mid.append(make("b", "👥 " + g.name), make("small", text));
+      row.append(face, mid, make("small", time));
+      return row;
+    }
+    async function showGroups() {
+      const groups = await db.from("groups").select("*").order("id", { ascending: false });
+      if (groups.error) { say(groups.error.message); return; }
+      const posts = await db.from("group_posts").select("group_id,body,created_at").order("id", { ascending: false }).limit(200);
+      const search = make("input", ""), input = make("input", ""), list = make("div", "");
+      search.placeholder = "ፈልግ...";
+      input.placeholder = "የአዲስ ቡድን ስም";
+      search.className = input.className = "wide";
+      $("panel").innerHTML = "";
+      $("panel").append(search, list, input, button("ቡድን ፍጠር", async function () {
+        if (!user) { say("መጀመሪያ ግባ"); return; }
+        if (!input.value.trim()) return;
+        const { error } = await db.from("groups").insert({ name: input.value.trim() });
+        if (error) say(error.message); else showGroups();
+      }));
+      groups.data.forEach(function (g) {
+        const last = (posts.data || []).find(function (p) { return p.group_id === g.id; });
+        list.append(groupRow(g, last ? last.body : "", last ? new Date(last.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""));
+      });
+      search.oninput = function () {
+        Array.from(list.children).forEach(function (row) {
+          row.style.display = row.querySelector("b").textContent.toLowerCase().includes(search.value.toLowerCase()) ? "" : "none";
+        });
+      };
+    }
+    async function openGroup(g) {
+      $("panel").innerHTML = "";
+      $("panel").append(button("← ተመለስ", showGroups), make("h3", g.name));
+      if (!user) { $("panel").append(make("p", "ለመግባት መጀመሪያ በመነሻ ግባ")); return; }
+      const owner = user.id === g.user_id;
+      const members = await db.from("group_members").select("*").eq("group_id", g.id);
+      if (members.error) { say(members.error.message); return; }
+      const me = members.data.find(function (m) { return m.user_id === user.id; });
+      if (!owner && !(me && me.approved)) {
+        if (me) { $("panel").append(make("p", "⏳ ጥያቄህ ተልኳል። የቡድኑ ባለቤት እስኪፈቅድ ጠብቅ።")); return; }
+        const phone = make("input", "");
+        phone.placeholder = "ስልክ ቁጥርህ";
+        phone.className = "wide";
+        phone.value = (user.user_metadata || {}).phone || "";
+        $("panel").append(make("p", "🔒 አባላት ብቻ ይገባሉ"), phone, button("መግባት እጠይቃለሁ", async function () {
+          if (!phone.value.trim()) return;
+          const name = (user.user_metadata || {}).name || user.email.split("@")[0];
+          const { error } = await db.from("group_members").insert({ group_id: g.id, phone: phone.value.trim(), name: name });
+          if (error) say(error.message); else openGroup(g);
+        }));
+        return;
+      }
+      if (owner) members.data.forEach(function (m) {
+        const row = make("div", (m.approved ? "✅ " : "⏳ ") + m.name + " — " + m.phone + " ");
+        row.className = "row";
+        const where = function (query) { return query.eq("group_id", g.id).eq("user_id", m.user_id); };
+        if (!m.approved) row.append(button("ፍቀድ", async function () {
+          const { error } = await where(db.from("group_members").update({ approved: true }));
+          if (error) say(error.message); else openGroup(g);
+        }));
+        row.append(button("አስወጣ", async function () {
+          const { error } = await where(db.from("group_members").delete());
+          if (error) say(error.message); else openGroup(g);
+        }));
+        $("panel").append(row);
+      });
+      const { data, error } = await db.from("group_posts").select("*").eq("group_id", g.id).order("id");
+      if (error) { say(error.message); return; }
+      data.forEach(function (post) {
+        const box = make("div", "");
+        box.className = "row";
+        const body = make("p", post.body);
+        body.className = "body";
+        box.append(make("b", post.author || "ተጠቃሚ"), body);
+        if (post.photo && post.photo.indexOf("data:image/") === 0) box.append(photoOf(post.photo));
+        $("panel").append(box);
+      });
+      const input = make("input", "");
+      input.placeholder = "ጻፍ...";
+      input.maxLength = 1000;
+      input.className = "wide";
+      const file = make("input", "");
+      file.type = "file";
+      file.accept = "image/*";
+      $("panel").append(input, file, button("ላክ", async function () {
+        if (file.files[0]) {
+          const photo = await picture(file.files[0]);
+          if (!photo) { say("ፎቶው አልተከፈተም"); return; }
+          const sent = await db.from("group_posts").insert({ group_id: g.id, body: input.value.trim() || "📷", photo: photo, author: user.email.split("@")[0] });
+          if (sent.error) say(sent.error.message); else openGroup(g);
+          return;
+        }
+        if (!input.value.trim()) return;
+        const { error } = await db.from("group_posts").insert({ group_id: g.id, body: input.value.trim(), author: user.email.split("@")[0] });
+        if (error) say(error.message); else openGroup(g);
+      }));
+    }
+    async function getNews() {
+      function read(table, columns) {
+        return db.from(table).select(columns).order("created_at", { ascending: false }).limit(20);
+      }
+      const results = await Promise.all([
+        read("items", "name,genre,video,audio,created_at"), read("texts", "body,created_at"),
+        read("comments", "body,author,created_at"), read("groups", "name,created_at"),
+        read("group_posts", "body,author,created_at")]);
+      const list = [];
+      function add(index, tab, text) {
+        (results[index].data || []).forEach(function (r) { list.push({ time: r.created_at, tab: tab(r), text: text(r) }); });
+      }
+      add(0, function (r) { return r.video ? "video" : r.audio ? "music" : r.genre ? "photo" : "home"; },
+        function (r) { return (r.video ? "🎬 አዲስ ቪዲዮ " : r.audio ? "🎵 አዲስ ሙዚቃ " : r.genre ? "📷 አዲስ ፎቶ " : "🛒 አዲስ ዕቃ ") + (r.name || ""); });
+      add(1, function () { return "text"; }, function (r) { return "✍️ " + r.body.slice(0, 60); });
+      add(2, function () { return "video"; }, function (r) { return "💬 " + (r.author || "") + "፦ " + r.body.slice(0, 60); });
+      add(3, function () { return "groups"; }, function (r) { return "👥 አዲስ ቡድን " + r.name; });
+      add(4, function () { return "groups"; }, function (r) { return "👥 " + (r.author || "") + "፦ " + r.body.slice(0, 60); });
+      if (user) {
+        const mine = (await db.from("items").select("id,name").eq("user_id", user.id)).data || [];
+        const likes = (await db.from("reactions").select("item_id,user_id,value,author,created_at").order("created_at", { ascending: false }).limit(100)).data || [];
+        likes.forEach(function (r) {
+          const item = mine.find(function (i) { return i.id === r.item_id; });
+          if (item && r.value === 1 && r.user_id !== user.id)
+            list.push({ time: r.created_at, tab: "home", like: true, text: "❤️ " + (r.author || "አንድ ሰው") + " " + (item.name || "ፖስትህን") + " ወደደው" });
+        });
+      }
+      if (user) {
+        const got = (await db.from("messages").select("sender,recipient,body,created_at").order("id", { ascending: false }).limit(20)).data || [];
+        got.forEach(function (m) {
+          if (m.recipient === user.id) list.push({ time: m.created_at, tab: "msg", like: true, from: m.sender, text: "💬 አዲስ መልዕክት፦ " + m.body.slice(0, 40) });
+        });
+      }
+      if (user) {
+        const fans = (await db.from("follows").select("follower,followed,created_at").eq("followed", user.id).order("created_at", { ascending: false }).limit(20)).data || [];
+        fans.forEach(function (f) { list.push({ time: f.created_at, tab: "home", like: true, text: "➕ " + (names[f.follower] || "አንድ ሰው") + " ተከተለህ" }); });
+      }
+      return list.sort(function (a, b) { return new Date(b.time) - new Date(a.time); });
+    }
+    function lastSeen() {
+      try { return Number(localStorage.getItem("seen")) || 0; } catch (e) { return 0; }
+    }
+    function badge(count) {
+      const b = document.querySelector('nav button[data-tab="news"]');
+      if (count) b.dataset.count = count > 99 ? "99+" : count;
+      else delete b.dataset.count;
+    }
+    let told = lastSeen();
+    function toast(text) {
+      const t = make("div", text);
+      t.className = "toast";
+      document.body.append(t);
+      setTimeout(function () { t.remove(); }, 5000);
+    }
+    function pref(name) {
+      try { return localStorage.getItem(name) !== "off"; } catch (e) { return true; }
+    }
+    function beep() {
+      try {
+        const audio = new AudioContext(), tone = audio.createOscillator(), volume = audio.createGain();
+        volume.gain.value = 0.1;
+        tone.connect(volume).connect(audio.destination);
+        tone.frequency.value = 880;
+        tone.start();
+        tone.stop(audio.currentTime + 0.2);
+      } catch (e) {}
+    }
+    async function checkUnread() {
+      const b = document.querySelector('nav button[data-tab="msg"]');
+      let n = 0;
+      try { if (user) n = ((await db.from("messages").select("id").eq("recipient", user.id).is("read_at", null)).data || []).length; } catch (e) {}
+      if (n) b.dataset.count = n; else delete b.dataset.count;
+    }
+    async function checkNews() {
+      checkUnread();
+      try {
+        const since = lastSeen();
+        newsCache = await getNews();
+        const fresh = newsCache.filter(function (n) { return new Date(n.time) > since; });
+        badge(fresh.length);
+        const like = fresh.find(function (n) { return n.like && new Date(n.time) > told; });
+        if (like) {
+          told = new Date(like.time).getTime();
+          if (pref("popup")) toast(like.text);
+          if (pref("sound") && !(like.from && localStorage.getItem("mute" + like.from))) beep();
+        }
+      } catch (e) {}
+    }
+    setTimeout(checkNews, 2500);
+    setInterval(checkNews, 10000);
+    async function showChats() {
+      if (!user) { $("panel").append(make("p", "ለመጻጻፍ መጀመሪያ በመነሻ ግባ")); return; }
+      $("panel").innerHTML = "";
+      const tg = make("div", ""), left = make("div", ""), right = make("div", "");
+      tg.className = "tg";
+      left.className = "tgList";
+      right.className = "tgMain";
+      right.append(make("span", "ለመጻጻፍ ሰው ምረጥ"));
+      tg.append(left, right);
+      $("panel").append(tg);
+      const info = make("div", "");
+      info.className = "tgInfo";
+      tg.append(info);
+      document.body.style.setProperty("--navh", document.querySelector("nav").getBoundingClientRect().bottom + "px");
+      document.body.classList.add("chatting");
+      window.scrollTo(0, 0);
+      document.body.style.setProperty("--navh", document.querySelector("nav").getBoundingClientRect().bottom + "px");
+      const search = make("input", ""), list = make("div", "");
+      search.placeholder = "ሰው ፈልግ...";
+      search.className = "wide";
+      left.append(search, list);
+      const wait = make("p", "እየጫነ...");
+      list.append(wait);
+      const all = await Promise.all([
+        db.from("profiles").select("id,name"),
+        db.from("messages").select("sender,recipient,body,created_at").order("id", { ascending: false }).limit(50),
+        db.from("friends").select("*")]);
+      const people = all[0], last = all[1], links = all[2].data || [];
+      wait.remove();
+      if (!list.isConnected) return;
+      if (people.error || last.error) { say((people.error || last.error).message); return; }
+      people.data.forEach(function (p) { p.name = p.name.split("@")[0]; });
+      left.prepend(button("👫 ጓደኛ ጨምር", function () { openPanel("friends"); }));
+      const rows = people.data.filter(function (p) {
+        return p.id !== user.id && (
+          links.some(function (f) { return f.accepted && (f.requester === p.id || f.addressee === p.id); }) ||
+          (last.data || []).some(function (x) { return x.sender === p.id || x.recipient === p.id; }));
+      }).map(function (p) {
+        const m = (last.data || []).find(function (x) { return x.sender === p.id || x.recipient === p.id; });
+        return { person: p, m: m, time: m ? new Date(m.created_at).getTime() : 0 };
+      }).sort(function (a, b) { return b.time - a.time; });
+      rows.forEach(function (r) {
+        const row = button("", function () { openChat(r.person); });
+        row.className = "row";
+        const face = make("span", r.person.name[0].toUpperCase()), mid = make("span", "");
+        face.className = "dot";
+        mid.className = "mid";
+        mid.append(make("b", r.person.name), make("small", r.m ? r.m.body.slice(0, 40) : ""));
+        row.classList.add("chat");
+        row.append(face, mid);
+        list.append(row);
+      });
+      db.from("messages").select("sender").eq("recipient", user.id).is("read_at", null).then(function (result) {
+        rows.forEach(function (r, i) {
+          const n = (result.data || []).filter(function (m) { return m.sender === r.person.id; }).length;
+          if (n) { const b = make("span", n); b.className = "unread"; list.children[i].append(b); }
+        });
+      });
+      if (!rows.length) list.append(make("p", "ገና ጓደኛ የለህም"));
+      search.oninput = function () {
+        Array.from(list.children).forEach(function (row) {
+          row.style.display = row.textContent.toLowerCase().includes(search.value.toLowerCase()) ? "" : "none";
+        });
+      };
+    }
+    let chatTimer = null;
+    function openChat(person) {
+      const main = $("panel").querySelector(".tgMain");
+      if (!main) { showChats(); openChat(person); return; }
+      clearInterval(chatTimer);
+      main.innerHTML = "";
+      main.parentElement.classList.add("open");
+      person.name = person.name.split("@")[0];
+      const info = main.parentElement.querySelector(".tgInfo"), big = make("span", person.name[0].toUpperCase());
+      big.className = "dot big";
+      info.innerHTML = "";
+      info.append(big, make("h3", person.name));
+      const box = make("div", ""), input = make("input", "");
+      box.className = "chatBox";
+      input.placeholder = "ጻፍ...";
+      input.className = "wide";
+      input.maxLength = 1000;
+      let count = -1;
+      async function refresh() {
+        if (!box.isConnected || $("panel").style.display === "none" || !user) { clearInterval(chatTimer); return; }
+        const pair = "and(sender.eq." + user.id + ",recipient.eq." + person.id + "),and(sender.eq." + person.id + ",recipient.eq." + user.id + ")";
+        const ids = await db.from("messages").select("id,read_at").or(pair);
+        if (ids.error) { say(ids.error.message); return; }
+        const sign = ids.data.length * 10000 + ids.data.filter(function (m) { return m.read_at; }).length;
+        if (!document.hidden) Promise.resolve(db.from("messages").update({ read_at: new Date().toISOString() }).eq("sender", person.id).eq("recipient", user.id).is("read_at", null)).then(checkUnread, function () {});
+        if (sign === count) return;
+        const { data, error } = await db.from("messages").select("*").or(pair).order("id");
+        if (error) { say(error.message); return; }
+        count = sign;
+        box.innerHTML = "";
+        let day = "";
+        data.forEach(function (m) {
+          const when = new Date(m.created_at), today = when.toLocaleDateString([], { month: "long", day: "numeric" });
+          if (today !== day) {
+            day = today;
+            const mark = make("span", day);
+            mark.className = "day";
+            box.append(mark);
+          }
+          const bubble = make("div", "");
+          bubble.className = "bubble" + (m.sender === user.id ? " me" : "");
+          if (m.media && m.media.indexOf("data:") === 0) {
+            const tag = m.kind === "image" ? "img" : m.kind === "video" ? "video" : m.kind === "audio" ? "audio" : "a";
+            const item = make(tag, tag === "a" ? "📄 " + m.body : "");
+            if (tag === "a") { item.href = m.media; item.download = m.body; }
+            else { item.src = m.media; if (tag !== "img") item.controls = true; }
+            bubble.append(item);
+          } else bubble.textContent = m.body;
+          const time = make("small", when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (m.sender === user.id ? (m.read_at ? " ✓✓" : " ✓") : ""));
+          time.className = "time";
+          bubble.append(time);
+          box.append(bubble);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+      async function post(row) {
+        row.recipient = person.id;
+        const { error } = await db.from("messages").insert(row);
+        if (error) { say(error.message); return false; }
+        refresh();
+        return true;
+      }
+      async function send() {
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        if (!await post({ body: text })) input.value = text;
+      }
+      function asData(blob) {
+        return new Promise(function (done) {
+          const reader = new FileReader();
+          reader.onload = function () { done(reader.result); };
+          reader.readAsDataURL(blob);
+        });
+      }
+      const file = make("input", "");
+      file.type = "file";
+      file.accept = "image/*,video/*,audio/*,application/pdf";
+      file.hidden = true;
+      file.onchange = async function () {
+        const f = file.files[0];
+        file.value = "";
+        if (!f) return;
+        const kind = f.type.split("/")[0];
+        if (kind !== "image" && f.size > 2 * 1024 * 1024) { say("በchat የሚላከው ፋይል ከ2MB አይብለጥ"); return; }
+        say("እየተላከ ነው...");
+        const media = kind === "image" ? await shrink(f) : await asData(f);
+        if (await post({ body: f.name.slice(0, 200), kind: kind, media: media })) say("");
+      };
+      const emojis = make("div", "");
+      emojis.className = "emojis";
+      emojis.style.display = "none";
+      "😀 😂 😊 😍 🥰 😎 😢 😭 😡 🤔 👍 👎 🙏 👏 💪 ❤️ 🔥 🎉 ✅ ❌ 💰 🛒 📦 📞".split(" ").forEach(function (e) {
+        emojis.append(button(e, function () { input.value += e; input.focus(); }));
+      });
+      let recorder = null;
+      const mic = button("🎤", async function () {
+        if (recorder) { recorder.stop(); return; }
+        let stream;
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+        catch (e) { say("የማይክሮፎን ፈቃድ ያስፈልጋል"); return; }
+        const parts = [], rec = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+        recorder = rec;
+        rec.ondataavailable = function (e) { parts.push(e.data); };
+        const limit = setTimeout(function () { if (rec.state === "recording") rec.stop(); }, 60000);
+        const watch = setInterval(function () { if (!box.isConnected && rec.state === "recording") rec.stop(); }, 500);
+        rec.onstop = async function () {
+          clearTimeout(limit);
+          clearInterval(watch);
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          recorder = null;
+          mic.textContent = "🎤";
+          if (box.isConnected) post({ body: "🎤 የድምፅ መልዕክት", kind: "audio", media: await asData(new Blob(parts, { type: rec.mimeType })) });
+        };
+        rec.start();
+        mic.textContent = "⏹";
+      });
+      input.onkeydown = function (e) { if (e.key === "Enter") send(); };
+      const head = make("div", ""), foot = make("div", "");
+      head.className = "tgHead";
+      foot.className = "tgFoot";
+      head.append(button("←", function () { clearInterval(chatTimer); main.parentElement.classList.remove("open"); }), make("b", person.name));
+      foot.append(button("📎", function () { file.click(); }), file, input, button("😊", function () {
+        emojis.style.display = emojis.style.display === "none" ? "" : "none";
+      }), mic, button("➤", send));
+      const find = make("input", ""), menu = make("div", "");
+      find.placeholder = "ፈልግ...";
+      find.style.display = menu.style.display = "none";
+      menu.className = "chatMenu";
+      find.oninput = function () {
+        box.querySelectorAll(".bubble").forEach(function (b) { b.style.display = b.textContent.toLowerCase().includes(find.value.toLowerCase()) ? "" : "none"; });
+      };
+      const muted = "mute" + person.id;
+      const mute = button("", function () {
+        try { localStorage.setItem(muted, localStorage.getItem(muted) ? "" : "1"); } catch (e) {}
+        label();
+      });
+      function label() { try { mute.textContent = localStorage.getItem(muted) ? "🔔 ድምፅ መልስ" : "🔇 ድምፅ አጥፋ"; } catch (e) {} }
+      label();
+      menu.append(mute, button("🖼 ጀርባ ቀይር", function () {
+        menu.style.display = "none";
+        $("settings").style.display = "";
+        $("settings").querySelectorAll("details")[3].open = true;
+      }), button("⬇ ታሪክ አውርድ", function () {
+        const a = make("a", "");
+        a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(Array.from(box.querySelectorAll(".bubble")).map(function (b) { return b.textContent; }).join("\n"));
+        a.download = "chat.txt";
+        a.click();
+      }));
+      const tools = make("span", "");
+      tools.className = "tools";
+      tools.append(button("🔍", function () { find.style.display = find.style.display ? "" : "none"; }),
+        button("⋮", function () { menu.style.display = menu.style.display ? "" : "none"; }));
+      head.append(tools);
+      main.append(head, menu, find, box, emojis, foot);
+      refresh();
+      chatTimer = setInterval(refresh, 4000);
+    }
+    async function showFriends() {
+      if (!user) return;
+      const mine = await db.from("phones").select("phone");
+      const links = await db.from("friends").select("*");
+      const people = await db.from("profiles").select("id,name");
+      if (mine.error || links.error) { say((mine.error || links.error).message); return; }
+      const nameOf = function (id) {
+        const p = (people.data || []).find(function (x) { return x.id === id; });
+        return p ? p.name : "ተጠቃሚ";
+      };
+      const panel = $("panel"), own = make("input", ""), number = make("input", ""), found = make("div", "");
+      panel.innerHTML = "";
+      own.className = number.className = "wide";
+      own.type = number.type = "tel";
+      own.placeholder = "የራስህ ስልክ (09...)";
+      own.value = mine.data && mine.data[0] ? mine.data[0].phone : "";
+      number.placeholder = "የጓደኛህ ስልክ (09...)";
+      panel.append(make("h3", "👫 ጓደኞች"), own, button("ስልኬን አስቀምጥ", async function () {
+        const { error } = await db.from("phones").upsert({ id: user.id, phone: own.value.trim() });
+        say(error ? error.message : "ተቀምጧል");
+      }));
+      async function search(numbers) {
+        const { data, error } = await db.rpc("find_by_phone", { p: numbers });
+        if (error) { say(error.message); return; }
+        found.innerHTML = "";
+        if (!data.length) found.append(make("p", "በዚህ ቁጥር የተመዘገበ የለም"));
+        data.forEach(function (p) {
+          const row = make("div", p.name + " ");
+          row.className = "row";
+          const known = links.data.some(function (f) { return f.requester === p.id || f.addressee === p.id; });
+          row.append(known ? make("small", "✔ ተጠይቋል ወይም ጓደኛ ነው") : button("ጓደኛ አድርግ", async function () {
+            const { error } = await db.from("friends").insert({ addressee: p.id });
+            if (error) say(error.message); else openPanel("friends");
+          }));
+          found.append(row);
+        });
+      }
+      if (navigator.contacts && navigator.contacts.select) panel.append(button("📇 ከcontact ምረጥ", async function () {
+        try {
+          const picked = await navigator.contacts.select(["tel"], { multiple: true });
+          const numbers = [].concat.apply([], picked.map(function (c) { return c.tel || []; }));
+          if (numbers.length) search(numbers);
+        } catch (e) {}
+      }));
+      panel.append(number, button("ፈልግ", function () { search([number.value]); }), found);
+      links.data.forEach(function (f) {
+        const incoming = f.addressee === user.id, other = incoming ? f.requester : f.addressee;
+        const row = make("div", (f.accepted ? "👫 " : "⏳ ") + nameOf(other) + " ");
+        row.className = "row";
+        const where = function (q) { return q.eq("requester", f.requester).eq("addressee", f.addressee); };
+        if (f.accepted) row.append(button("💬", function () {
+          openPanel("msg");
+          setTimeout(function () { openChat({ id: other, name: nameOf(other) }); }, 800);
+        }));
+        else if (incoming) row.append(button("ተቀበል", async function () {
+          const { error } = await where(db.from("friends").update({ accepted: true }));
+          if (error) say(error.message); else openPanel("friends");
+        }));
+        row.append(button("አስወግድ", async function () {
+          const { error } = await where(db.from("friends").delete());
+          if (error) say(error.message); else openPanel("friends");
+        }));
+        panel.append(row);
+      });
+    }
+    let newsCache = null;
+    async function showNews() {
+      const since = lastSeen();
+      if (newsCache) drawNews(newsCache, since);
+      else $("panel").append(make("p", "እየጫነ..."));
+      const list = await getNews();
+      newsCache = list;
+      if ($("panel").style.display !== "none" && document.querySelector('nav button[data-tab="news"]').classList.contains("active")) drawNews(list, since);
+    }
+    function drawNews(list, since) {
+      $("panel").innerHTML = "";
+      $("panel").append(make("h3", "🔔 አዳዲስ ነገሮች"));
+      if (!list.length) $("panel").append(make("p", "ገና አዲስ ነገር የለም"));
+      list.slice(0, 40).forEach(function (n) {
+        const row = button((new Date(n.time) > since ? "🔴 " : "") + n.text + " — " + new Date(n.time).toLocaleString(), function () {
+          if (n.tab === "groups" || n.tab === "msg") openPanel(n.tab); else showTab(n.tab);
+        });
+        row.className = "row";
+        $("panel").append(row);
+      });
+      if (list.length) try { localStorage.setItem("seen", new Date(list[0].time).getTime()); } catch (e) {}
+      badge(0);
+    }
+
+    function followRow(item) {
+      const row = make("div", ""), name = names[item.user_id] || "ተጠቃሚ";
+      row.className = "followRow";
+      row.dataset.owner = item.user_id;
+      const face = make("span", name[0].toUpperCase()), who = make("b", name);
+      face.className = "mini";
+      who.className = "body";
+      row.append(face, who);
+      if (user && item.user_id !== user.id) {
+        const b = make("button", "");
+        function draw() {
+          const on = following.indexOf(item.user_id) >= 0;
+          b.textContent = on ? "✔ እየተከተልክ" : "ተከተል";
+          b.className = on ? "followed" : "";
+        }
+        b.onclick = async function () {
+          const on = following.indexOf(item.user_id) >= 0;
+          const { error } = on
+            ? await db.from("follows").delete().eq("follower", user.id).eq("followed", item.user_id)
+            : await db.from("follows").insert({ followed: item.user_id });
+          if (error) { say(error.message); return; }
+          following = on ? following.filter(function (id) { return id !== item.user_id; }) : following.concat(item.user_id);
+          document.querySelectorAll(".followRow").forEach(function (r) { if (r.dataset.owner === item.user_id && r.redraw) r.redraw(); });
+        };
+        row.redraw = draw;
+        draw();
+        row.append(b);
+      }
+      return row;
+    }
+
+    function filterItems() {
+      const word = $("search").value.toLowerCase();
+      const category = $("filter").value;
+      document.querySelectorAll(".card").forEach(function (card) {
+        const match = card.dataset.words.includes(word) &&
+          (!category || card.dataset.category === category) &&
+          (tab !== "home" || !seller || card.dataset.seller === seller) &&
+          (tab === "photo" ? !!card.querySelector("img") :
+           tab === "video" ? !!card.querySelector("video") :
+           tab === "music" ? !!card.querySelector("audio") :
+           !card.querySelector("video") && !card.dataset.genre) &&
+          (tab !== "music" || !genre || card.dataset.genre === genre);
+        card.style.display = match ? "" : "none";
+      });
+    }
+
+    function shrink(file) {
+      return new Promise(function (done) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = 400;
+          canvas.height = img.height * 400 / img.width;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          done(canvas.toDataURL("image/jpeg", 0.7));
+        };
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    async function upload(file) {
+      if (!file) return null;
+      const path = user.id + "/" + Date.now() + "." + file.name.split(".").pop();
+      const { error } = await db.storage.from("media").upload(path, file);
+      if (error) throw error;
+      return db.storage.from("media").getPublicUrl(path).data.publicUrl;
+    }
+
+    async function removeFiles(urls) {
+      const paths = urls.filter(Boolean).map(function (url) { return url.split("/media/")[1]; });
+      if (paths.length) await db.storage.from("media").remove(paths);
+    }
+
+    async function addPhotos(input) {
+      const files = Array.from(input.files);
+      input.value = "";
+      if (!user) { say("ፎቶ ለመጨመር መጀመሪያ በመነሻ ግባ"); return; }
+      let done = 0, failed = 0;
+      for (const file of files) {
+        say("እየተላከ ነው... " + (done + failed + 1) + "/" + files.length);
+        const photo = await new Promise(function (ready) {
+          const img = new Image();
+          img.onload = function () { shrink(file).then(ready); };
+          img.onerror = function () { ready(null); };
+          img.src = URL.createObjectURL(file);
+        });
+        if (!photo) { failed++; continue; }
+        const { error } = await db.from("items").insert({ name: "", price: 0, genre: "መዝናኛ", photo: photo });
+        if (error) { say(error.message); return; }
+        done++;
+      }
+      await loadItems();
+      say(done + " ፎቶ ተጨምሯል" + (failed ? "፤ " + failed + " አልተከፈተም (JPG ወይም PNG ተጠቀም)" : ""));
+    }
+
+    async function addItem() {
+      if (kindNow === "audio" && !$("price").value) $("price").value = "0";
+      const fun = $("fun").checked && kindNow !== "audio";
+      if (fun && !$("photo").files[0] && !$("video").files[0]) { say("ፎቶ ወይም ቪዲዮ ምረጥ"); return; }
+      if (!fun && /ባለሙያ|ዴሊቨሪ/.test($("sellerType").value) && !$("price").value) $("price").value = "0";
+      if (!fun && (!$("name").value || !$("price").value)) { say("ስምና ዋጋ ጻፍ"); return; }
+      const file = $("photo").files[0];
+      const clip = $("video").files[0];
+      if (clip) {
+        if (clip.size > 50 * 1024 * 1024) { say("ቪዲዮው ከ50MB በልጧል፤ ጥራቱን ቀንሰው"); return; }
+        const seconds = await new Promise(function (done) {
+          const v = document.createElement("video");
+          v.preload = "metadata";
+          v.onloadedmetadata = function () { done(v.duration); };
+          v.onerror = function () { done(0); };
+          v.src = URL.createObjectURL(clip);
+        });
+        if (!seconds) { say("ይህ ቪዲዮ አይከፈትም፤ MP4 ተጠቀም"); return; }
+        if (seconds > 301) { say("ቪዲዮው ከ5 ደቂቃ በልጧል"); return; }
+      }
+      say("እየተላከ ነው...");
+      let video = null, audio = null;
+      try {
+        video = await upload($("video").files[0]);
+        audio = await upload($("audio").files[0]);
+      } catch (e) {
+        await removeFiles([video, audio]);
+        say("መላክ አልተቻለም (ከ50MB አይብለጥ)፦ " + e.message);
+        return;
+      }
+      const { error } = await db.from("items").insert({
+        genre: fun ? "መዝናኛ" : kindNow === "audio" ? $("genre").value : null,
+        seller_type: $("sellerType").value,
+        shop_name: $("shopName").value,
+        video: video,
+        audio: audio,
+        name: fun ? "" : $("name").value,
+        price: fun ? 0 : $("price").value,
+        category: $("category").value,
+        place: $("place").value,
+        phone: $("phone").value,
+        photo: file ? await shrink(file) : null
+      });
+      if (error) { say(error.message); return; }
+      say("ተጨምሯል!");
+      ["name", "price", "place", "phone", "photo", "video", "audio"].forEach(function (id) { $(id).value = ""; });
+      loadItems();
+    }
+
+    // አንድ ሲጫወት ሌሎቹ ይቆማሉ
+    document.addEventListener("play", function (e) {
+      if (e.target.muted) return;
+      document.querySelectorAll("audio, video").forEach(function (m) { if (m !== e.target) m.pause(); });
+    }, true);
+    $("loggedIn").style.display = "none";
+    pickKind("photo");
+
+    db.auth.onAuthStateChange(function (event, session) {
+      user = session ? session.user : null;
+      drawChip();
+      const wasLocked = document.body.classList.contains("locked");
+      document.body.classList.toggle("locked", !user);
+      if (wasLocked !== !user) setTimeout(function () { showTab("home"); }, 0);
+      if (user) setTimeout(function () {
+        const name = (user.user_metadata || {}).name || user.email.split("@")[0];
+        Promise.resolve(db.from("profiles").upsert({ id: user.id, name: name })).catch(function () {});
+      }, 0);
+      $("loggedOut").hidden = !!user;
+      $("loggedIn").hidden = !user;
+      $("account").hidden = !user;
+      $("who").textContent = user ? user.email.split("@")[0] : "";
+      $("avatar").textContent = user ? user.email[0].toUpperCase() : "";
+      setTimeout(loadItems, 0);
+    });
+  </script>
+  <script>
+    const words = ("ቅንብር=Settings|ቋንቋ=Language|🔖 የተቀመጡ=🔖 Saved|👤 ፕሮፋይል=👤 Profile|👥 ቡድኖች=👥 Groups|🔳 ማውጫ=🔳 Menu|👫 ጓደኞች=👫 Friends|👫 ጓደኛ ጨምር=👫 Add friend|👤 የእኔ account=👤 My account|🔔 ማሳወቂያና ድምፅ=🔔 Notifications and sounds|🔒 ደህንነት=🔒 Privacy and security|💬 የchat ገጽታ=💬 Chat settings|🌐 ቋንቋ=🌐 Language|ብቅ የሚል መልዕክት አሳይ=Show pop-up messages|ድምፅ አሰማ=Play a sound|አዲስ password=New password|password ቀይር=Change password|ተቀይሯል=Changed|ፕሮፋይል ክፈት=Open profile|🎨 ጀርባ=🎨 Background|🔤 Font=🔤 Font|የራስህ ቀለም፦=Your own colors:|የራስህ ምስል፦=Your own picture:|ወደ ነበረበት መልስ=Reset|መደበኛ=Default|📷 ፎቶ ጨምር=📷 Add photos|▶ ስላይድ አጫውት=▶ Play slideshow|🎵 የራስህ ማጀቢያ፦=🎵 Your own soundtrack:|✕ ዝጋ=✕ Close|🎉 ለመዝናኛ (የማይሸጥ)=🎉 Just for fun (not for sale)|ማውጫ=Menu|አስቀምጥ=Save|ስልኬን አስቀምጥ=Save my phone|የራስህ ስልክ (09...)=Your phone (09...)|የጓደኛህ ስልክ (09...)=Friend's phone (09...)|ፈልግ=Search|📇 ከcontact ምረጥ=📇 Pick from contacts|ጓደኛ አድርግ=Add friend|ተቀበል=Accept|አስወግድ=Remove|ሰው ፈልግ...=Search people...|ለመጻጻፍ ሰው ምረጥ=Select a chat to start messaging|ጻፍ...=Write a message...|ገና ጓደኛ የለህም=No friends yet|ፈልግ...=Search...|የአዲስ ቡድን ስም=New group name|ቡድን ፍጠር=Create group|← ተመለስ=← Back|🔒 አባላት ብቻ ይገባሉ=🔒 Members only|መግባት እጠይቃለሁ=Request to join|ፍቀድ=Approve|አስወጣ=Remove|ላክ=Send|ስልክ ቁጥርህ=Your phone number|አስተያየቶች=Comments|ገና አስተያየት የለም=No comments yet|አስተያየት ጻፍ...=Write a comment...|🔖 የተቀመጡ=🔖 Saved|ስም=Name|የፕሮፋይል ፎቶ ምረጥ፦=Choose a profile photo:|🔔 አዳዲስ ነገሮች=🔔 What's new|ገና አዲስ ነገር የለም=Nothing new yet|ምን ማጋራት ትፈልጋለህ?=What do you want to share?|⛪ የኦርቶዶክስ መዝሙር=⛪ Orthodox hymns|🕌 መንዙማ=🕌 Menzuma|ሌላ=Other|መደበኛ=Default|አሳስብ=Notify|👷 ባለሙያ=👷 Professional|📦 አከፋፋይ=📦 Wholesaler|🚚 ዴሊቨሪ=🚚 Delivery|ባለሙያ=Professional|አከፋፋይ=Wholesaler|ዴሊቨሪ=Delivery|🔇 ድምፅ አጥፋ=🔇 Mute|🔔 ድምፅ መልስ=🔔 Unmute|🖼 ጀርባ ቀይር=🖼 Set wallpaper|⬇ ታሪክ አውርድ=⬇ Export history|ተከተል=Follow|✔ እየተከተልክ=✔ Following|የሱቅ ስም (ሱቅ ከሆነ)=Shop name (if a shop)|አዳዲስ ነገሮች=What's new|ገና አስተያየት የለም=No comments yet|የእኔ ፖስቶች=My posts|ስልክ=Phone|ቦታ=Location|ኢንተርኔት ተመልከት=Check your internet|ፎቶ የለም=No photos|ፎቶ ወይም ቪዲዮ ምረጥ=Choose a photo or video|ይጥፋ?=Delete?|ተቀምጧል=Saved|ተልኳል=Sent|✔ ተጠይቋል ወይም ጓደኛ ነው=✔ Requested or already friends|በዚህ ቁጥር የተመዘገበ የለም=No user with this number|➕ ይስበኛል=➕ Interested|➖ አይስበኝም=➖ Not interested|🔖 ፖስቱን አስቀምጥ=🔖 Save post|❗ ጠቁም (Report)=❗ Report|🗑 አጥፋ=🗑 Delete|እየጫነ...=Loading...|መልዕክት=Messages|ማሳወቂያ=Notifications|ጊዜው አልፏል፤ እንደገና ግባ=Session expired, sign in again|መነሻ=Home|ፎቶ=Photos|ቪዲዮ=Videos|ሙዚቃ=Music|ጽሑፍ=Posts|ለጥፍ=Create|ቅንብር=Settings|እናት ገበያ=Enat Gebeya|" +
+      "ሁሉም=All|🏪 ሱቅ=🏪 Shop|👤 የግል ሻጭ=👤 Individual|ሱቅ=Shop|የግል ሻጭ=Individual seller|ሁሉም ምድብ=All categories|" +
+      "ልብስ=Clothes|ጫማ=Shoes|እንስሳት=Animals|ኤሌክትሮኒክስ=Electronics|ሌላ=Other|ግባ=Sign in|ውጣ=Sign out|አካውንት ፍጠር=Create account|" +
+      "Password (ቢያንስ 6)=Password (at least 6)|Password ድገም=Repeat password|አዲስ ዕቃ ጨምር=Add a new item|ምን መለጠፍ ትፈልጋለህ?=What do you want to post?|" +
+      "📷 ፎቶ=📷 Photo|🎬 ቪዲዮ=🎬 Video|🎵 ሙዚቃ=🎵 Music|የሱቅ ስም (ሱቅ ከሆነ)=Shop name (if a shop)|የዕቃ ስም=Item name|ዋጋ=Price|ቦታ=Location|ስልክ=Phone|" +
+      "ፎቶ፦=Photo:|ቪዲዮ፦=Video:|ድምፅ/ሙዚቃ፦=Audio/Music:|ጨምር=Add|ስም ወይም ቦታ ፈልግ...=Search name or place...|ሻጩን አግኝ=Contact seller|" +
+      "✉️ መልዕክት ላክ=✉️ Send message|ዋጋ ቀይር=Change price|አጥፋ=Delete|↗ አጋራ=↗ Share|አጋራ=Share|✔ ተቀድቷል=✔ Copied|✅ አለ=✅ Available|❌ ተሸጧል=❌ Sold|" +
+      "ምን ማጋራት ትፈልጋለህ?=What do you want to share?|ተጨምሯል!=Added!|እየተላከ ነው...=Sending...|ስምና ዋጋ ጻፍ=Enter a name and price|መጀመሪያ ግባ=Sign in first|ተመዝግበሃል!=Account created!")
+      .split("|").reduce(function (map, pair) { const p = pair.split("="); map[p[0]] = p[1]; return map; }, {});
+    let language = "am";
+    try { language = localStorage.getItem("lang") || "am"; } catch (e) {}
+
+    function tr(text) {
+      if (language === "am") return text;
+      const key = text.trim();
+      if (words[key]) return text.replace(key, words[key]);
+      return text.replace(/^ምድብ፦ (.*)$/, function (m, c) { return "Category: " + (words[c] || c); })
+        .replace(/^ዋጋ፦ (.*) ብር$/, "Price: $1 ETB")
+        .replace(/^ቦታ፦ /, "Location: ").replace("አልተገለጸም", "not given").replace(/^ስልክ፦ /, "Phone: ");
+    }
+
+    const options = { childList: true, subtree: true, characterData: true };
+    const observer = new MutationObserver(translate);
+    function translate() {
+      observer.disconnect();
+      document.querySelectorAll("option:not([value])").forEach(function (o) { o.value = o.textContent; });
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement.closest("script, #splash, #splash, .card h2, .body, #who, #who2, #lang, .mid b, .bubble")) continue;
+        if (node.nodeValue !== node.shown) node.orig = node.nodeValue;
+        node.shown = tr(node.orig);
+        if (node.nodeValue !== node.shown) node.nodeValue = node.shown;
+      }
+      document.querySelectorAll("[placeholder]").forEach(function (el) {
+        if (!el.dataset.ph) el.dataset.ph = el.placeholder;
+        el.placeholder = tr(el.dataset.ph);
+      });
+      observer.observe(document.body, options);
+    }
+    function setLang(value) {
+      language = value;
+      try { localStorage.setItem("lang", value); } catch (e) {}
+      translate();
+    }
+    document.getElementById("lang").value = language;
+    translate();
+  </script>
+  <script>
+    (function () {
+      const fonts = ["Noto Sans Ethiopic", "Noto Serif Ethiopic", "Abyssinica SIL", "Nyala", "sans-serif", "serif", "monospace", "cursive", "Georgia", "Verdana", "Trebuchet MS", "Courier New"];
+      const backs = ["#f0f2f5", "#ffffff", "linear-gradient(135deg,#a8c97f,#dfe8a8)", "linear-gradient(135deg,#89c4f4,#e3f2fd)", "linear-gradient(135deg,#f6c1d5,#fdeef4)",
+        "linear-gradient(135deg,#ffd194,#fff1d6)", "linear-gradient(135deg,#c3b1e1,#efe9fb)", "linear-gradient(135deg,#0a7d32,#f4b400)",
+        "radial-gradient(#0a7d3233 2px,#f4f8f4 2px) 0 0/18px 18px", "repeating-linear-gradient(45deg,#f7f3e8 0 12px,#efe6cc 12px 24px)", "#1f2c38", "#2b1d3a"];
+      let look = {};
+      try { look = JSON.parse(localStorage.getItem("look")) || {}; } catch (e) {}
+      function el(tag, text) { const x = document.createElement(tag); x.textContent = text || ""; return x; }
+      function apply() {
+        const root = document.documentElement.style;
+        if (look.back) root.setProperty("--back", look.back); else root.removeProperty("--back");
+        if (look.font) root.setProperty("--font", '"' + look.font + '", sans-serif'); else root.removeProperty("--font");
+        if (/^(serif|sans-serif|monospace|cursive)$/.test(look.font || "")) root.setProperty("--font", look.font);
+        document.body.classList.toggle("dark", !!look.dark);
+        try { localStorage.setItem("look", JSON.stringify(look)); } catch (e) { alert("ምስሉ በጣም ትልቅ ነው"); }
+      }
+      const box = el("div"), sw = el("div"), font = el("select"), c1 = el("input"), c2 = el("input"), file = el("input"), reset = el("button", "ወደ ነበረበት መልስ");
+      box.className = "design";
+      sw.className = "swatches";
+      backs.forEach(function (b) {
+        const s = el("button");
+        s.type = "button";
+        s.style.background = b;
+        s.onclick = function () { look.back = b; look.dark = b === "#1f2c38" || b === "#2b1d3a"; apply(); };
+        sw.append(s);
+      });
+      c1.type = c2.type = "color";
+      c1.value = "#a8c97f";
+      c2.value = "#dfe8a8";
+      c1.oninput = c2.oninput = function () { look.back = "linear-gradient(135deg," + c1.value + "," + c2.value + ")"; look.dark = false; apply(); };
+      file.type = "file";
+      file.accept = "image/*";
+      file.onchange = function () {
+        const img = new Image();
+        img.onload = function () {
+          const c = el("canvas");
+          c.width = Math.min(900, img.width);
+          c.height = img.height * c.width / img.width;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          look.back = "url(" + c.toDataURL("image/jpeg", 0.6) + ") center/cover";
+          look.dark = false;
+          apply();
+        };
+        img.src = URL.createObjectURL(file.files[0]);
+      };
+      const first = el("option", "መደበኛ");
+      first.value = "";
+      font.append(first);
+      fonts.forEach(function (f) { const o = el("option", f); o.value = f; o.style.fontFamily = f; font.append(o); });
+      font.value = look.font || "";
+      font.onchange = function () { look.font = font.value; apply(); };
+      reset.onclick = function () { look = {}; font.value = ""; apply(); };
+      box.append(el("h3", "🎨 ጀርባ"), sw, el("p", "የራስህ ቀለም፦"), c1, c2, el("p", "የራስህ ምስል፦"), file, el("h3", "🔤 Font"), font, reset);
+      const lang = document.getElementById("lang");
+      lang.parentElement.insertBefore(box, lang.nextSibling);
+      apply();
+    })();
+  </script>
+  <script>
+    (function () {
+      const drawer = document.getElementById("settings");
+      function el(tag, text) { const x = document.createElement(tag); x.textContent = text || ""; return x; }
+      function section(title, parts) {
+        const d = el("details"), head = el("summary", title);
+        d.append(head);
+        parts.forEach(function (p) { if (p) d.append(p); });
+        return d;
+      }
+      function toggle(name, text) {
+        const label = el("label"), box = el("input");
+        box.type = "checkbox";
+        box.checked = pref(name);
+        box.onchange = function () { try { localStorage.setItem(name, box.checked ? "on" : "off"); } catch (e) {} };
+        label.append(box, el("span", text));
+        return label;
+      }
+      const lang = document.getElementById("lang"), design = drawer.querySelector(".design"), account = document.getElementById("account");
+      const title = drawer.querySelector("h2"), old = lang.previousElementSibling;
+      if (old && old.tagName === "H3") old.remove();
+      const open = el("button", "ፕሮፋይል ክፈት");
+      open.onclick = function () { openPanel("profile"); };
+      const word = el("input"), change = el("button", "password ቀይር");
+      word.type = "password";
+      word.placeholder = "አዲስ password";
+      change.onclick = async function () {
+        if (word.value.length < 6) { say("Password (ቢያንስ 6)"); return; }
+        const { error } = await db.auth.updateUser({ password: word.value });
+        word.value = "";
+        alert(error ? error.message : "ተቀይሯል");
+      };
+      const list = el("div");
+      list.className = "settingList";
+      list.append(section("👤 የእኔ account", [open, account]),
+        section("🔔 ማሳወቂያና ድምፅ", [toggle("popup", "ብቅ የሚል መልዕክት አሳይ"), toggle("sound", "ድምፅ አሰማ")]),
+        section("🔒 ደህንነት", [word, change]),
+        section("💬 የchat ገጽታ", [design]),
+        section("🌐 ቋንቋ", [lang]));
+      title.after(list);
+    })();
+  </script>
+  <script>
+    (function () {
+      // ከ sidebar ውጭ በመንካት ወይም ወደ ግራ በማንሸራተት ይዘጋል
+      const drawer = document.getElementById("settings");
+      function close() { drawer.style.display = "none"; }
+      document.addEventListener("click", function (e) {
+        if (drawer.style.display !== "none" && e.target.isConnected && !e.target.closest("#settings, #menuBtn, .chatMenu")) close();
+      });
+      let x = 0, y = 0;
+      document.addEventListener("touchstart", function (e) { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+      document.addEventListener("touchend", function (e) {
+        const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+        if (e.target.closest("#show")) {
+          if (dy > 80) stopShow();
+          else if (Math.abs(dx) > 60) { if (dx > 0) index = (index + slides.length * 2 - 2) % slides.length; nextSlide(); }
+        } else if (drawer.style.display !== "none" && dx < -60 && Math.abs(dy) < 60) close();
+      });
+      const bar = document.createElement("progress");
+      bar.id = "vbar";
+      bar.max = 1;
+      bar.value = 0;
+      document.body.append(bar);
+      document.addEventListener("timeupdate", function (e) {
+        if (e.target.tagName === "VIDEO" && !e.target.paused && e.target.duration) bar.value = e.target.currentTime / e.target.duration;
+      }, true);
+    })();
+  </script>
+</body>
+</html>
