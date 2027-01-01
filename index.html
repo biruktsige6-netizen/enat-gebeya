@@ -1772,7 +1772,7 @@
     function filterItems() {
       const word = $("search").value.toLowerCase();
       const category = $("filter").value;
-      document.querySelectorAll(".card").forEach(function (card) {
+      document.querySelectorAll("#items .card").forEach(function (card) {
         const match = card.dataset.words.includes(word) &&
           (!category || card.dataset.category === category) &&
           (tab !== "home" || !seller || card.dataset.seller === seller) &&
