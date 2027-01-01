@@ -271,6 +271,11 @@
     .postTalk { padding: 0 10px 8px; }
     #items.photo-only .card { display: flex; flex-direction: column; }
     #items.photo-only .card > .react { order: 9; border-top: 1px solid #8884; padding-top: 6px; }
+    #desc { box-sizing: border-box; width: 100%; max-width: 400px; padding: 10px; border-radius: 12px; font: inherit; vertical-align: middle; }
+    .card .about { margin-top: 8px; border-top: 1px solid #ddd; padding-top: 6px; text-align: left; }
+    .card .about summary { cursor: pointer; font-size: 13px; font-weight: bold; }
+    .card .about p { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .card .about button { padding: 3px 8px; font-size: 12px; background: #e4e6eb; color: #111; }
   </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjMGE3ZDMyIi8+CjxwYXRoIGQ9Ik0xNDAgMzk2IEwyNTYgMTE2IEwzNzIgMzk2IE0xODggMjkyIEgzMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1MiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abyssinica+SIL&family=Noto+Sans+Ethiopic&family=Noto+Serif+Ethiopic&display=swap">
@@ -352,6 +357,7 @@
       <option>ልብስ</option><option>ጫማ</option><option>እንስሳት</option><option>ኤሌክትሮኒክስ</option><option>ሌላ</option>
     </select>
     <input id="place" placeholder="ቦታ">
+    <textarea id="desc" rows="3" maxlength="1000" placeholder="መግለጫ (ስለ ዕቃው ዝርዝር)"></textarea>
     <input id="phone" placeholder="ስልክ">
     <br>
     <label>ፎቶ፦ <input id="photo" type="file" accept="image/*"></label>
@@ -471,7 +477,7 @@
     let kindNow = "photo";
     function funMode() {
       const fun = $("fun").checked && kindNow !== "audio";
-      ["sellerType", "shopName", "name", "price", "category", "place", "phone"].forEach(function (id) {
+      ["sellerType", "shopName", "name", "price", "category", "place", "phone", "desc"].forEach(function (id) {
         $(id).style.display = fun ? "none" : "";
       });
     }
@@ -620,6 +626,7 @@
         };
         card.append(edit, del);
       }
+      if (!card.classList.contains("fun")) card.append(aboutBox(item));
       card.append(reactionRow(item));
       if (item.photo || item.video) card.append(followRow(item));
       if (item.video) card.append(sideBar(item));
@@ -1744,6 +1751,24 @@
       return row;
     }
 
+    function aboutBox(item) {
+      const box = make("details", ""), text = make("p", item.description || "መግለጫ አልተጻፈም");
+      box.className = "about";
+      if (item.description) text.className = "body";
+      box.append(make("summary", "📄 መግለጫ"), text);
+      if (user && user.id === item.user_id) {
+        const edit = make("button", "መግለጫ ቀይር");
+        edit.onclick = async function () {
+          const value = prompt("መግለጫ፦", item.description || "");
+          if (value === null) return;
+          const { error } = await db.from("items").update({ description: value.trim().slice(0, 1000) }).eq("id", item.id);
+          if (error) say(error.message); else loadItems();
+        };
+        box.append(edit);
+      }
+      return box;
+    }
+
     function filterItems() {
       const word = $("search").value.toLowerCase();
       const category = $("filter").value;
@@ -1839,7 +1864,9 @@
         say("መላክ አልተቻለም (ከ50MB አይብለጥ)፦ " + e.message);
         return;
       }
+      const about = fun ? "" : $("desc").value.trim();
       const { error } = await db.from("items").insert({
+        ...(about ? { description: about } : {}),
         genre: fun ? "መዝናኛ" : kindNow === "audio" ? $("genre").value : null,
         seller_type: $("sellerType").value,
         shop_name: $("shopName").value,
@@ -1854,7 +1881,7 @@
       });
       if (error) { say(error.message); return; }
       say("ተጨምሯል!");
-      ["name", "price", "place", "phone", "photo", "video", "audio"].forEach(function (id) { $(id).value = ""; });
+      ["name", "price", "place", "phone", "photo", "video", "audio", "desc"].forEach(function (id) { $(id).value = ""; });
       loadItems();
     }
 
@@ -1891,7 +1918,7 @@
     });
   </script>
   <script>
-    const words = ("ቅንብር=Settings|ቋንቋ=Language|🔖 የተቀመጡ=🔖 Saved|👤 ፕሮፋይል=👤 Profile|👥 ቡድኖች=👥 Groups|🔳 ማውጫ=🔳 Menu|👫 ጓደኞች=👫 Friends|👫 ጓደኛ ጨምር=👫 Add friend|👤 የእኔ account=👤 My account|🔔 ማሳወቂያና ድምፅ=🔔 Notifications and sounds|🔒 ደህንነት=🔒 Privacy and security|💬 የchat ገጽታ=💬 Chat settings|🌐 ቋንቋ=🌐 Language|ብቅ የሚል መልዕክት አሳይ=Show pop-up messages|ድምፅ አሰማ=Play a sound|አዲስ password=New password|password ቀይር=Change password|ተቀይሯል=Changed|ፕሮፋይል ክፈት=Open profile|🎨 ጀርባ=🎨 Background|🔤 Font=🔤 Font|የራስህ ቀለም፦=Your own colors:|የራስህ ምስል፦=Your own picture:|ወደ ነበረበት መልስ=Reset|መደበኛ=Default|📷 ፎቶ ጨምር=📷 Add photos|▶ ስላይድ አጫውት=▶ Play slideshow|🎵 የራስህ ማጀቢያ፦=🎵 Your own soundtrack:|✕ ዝጋ=✕ Close|🎉 ለመዝናኛ (የማይሸጥ)=🎉 Just for fun (not for sale)|ማውጫ=Menu|አስቀምጥ=Save|ስልኬን አስቀምጥ=Save my phone|የራስህ ስልክ (09...)=Your phone (09...)|የጓደኛህ ስልክ (09...)=Friend's phone (09...)|ፈልግ=Search|📇 ከcontact ምረጥ=📇 Pick from contacts|ጓደኛ አድርግ=Add friend|ተቀበል=Accept|አስወግድ=Remove|ሰው ፈልግ...=Search people...|ለመጻጻፍ ሰው ምረጥ=Select a chat to start messaging|ጻፍ...=Write a message...|ገና ጓደኛ የለህም=No friends yet|ፈልግ...=Search...|የአዲስ ቡድን ስም=New group name|ቡድን ፍጠር=Create group|← ተመለስ=← Back|🔒 አባላት ብቻ ይገባሉ=🔒 Members only|መግባት እጠይቃለሁ=Request to join|ፍቀድ=Approve|አስወጣ=Remove|ላክ=Send|ስልክ ቁጥርህ=Your phone number|አስተያየቶች=Comments|ገና አስተያየት የለም=No comments yet|አስተያየት ጻፍ...=Write a comment...|🔖 የተቀመጡ=🔖 Saved|ስም=Name|የፕሮፋይል ፎቶ ምረጥ፦=Choose a profile photo:|🔔 አዳዲስ ነገሮች=🔔 What's new|ገና አዲስ ነገር የለም=Nothing new yet|ምን ማጋራት ትፈልጋለህ?=What do you want to share?|⛪ የኦርቶዶክስ መዝሙር=⛪ Orthodox hymns|🕌 መንዙማ=🕌 Menzuma|ሌላ=Other|መደበኛ=Default|አሳስብ=Notify|👷 ባለሙያ=👷 Professional|📦 አከፋፋይ=📦 Wholesaler|🚚 ዴሊቨሪ=🚚 Delivery|ባለሙያ=Professional|አከፋፋይ=Wholesaler|ዴሊቨሪ=Delivery|🔇 ድምፅ አጥፋ=🔇 Mute|🔔 ድምፅ መልስ=🔔 Unmute|🖼 ጀርባ ቀይር=🖼 Set wallpaper|⬇ ታሪክ አውርድ=⬇ Export history|ተከተል=Follow|✔ እየተከተልክ=✔ Following|የሱቅ ስም (ሱቅ ከሆነ)=Shop name (if a shop)|አዳዲስ ነገሮች=What's new|ገና አስተያየት የለም=No comments yet|የእኔ ፖስቶች=My posts|ስልክ=Phone|ቦታ=Location|ኢንተርኔት ተመልከት=Check your internet|ፎቶ የለም=No photos|ፎቶ ወይም ቪዲዮ ምረጥ=Choose a photo or video|ይጥፋ?=Delete?|ተቀምጧል=Saved|ተልኳል=Sent|✔ ተጠይቋል ወይም ጓደኛ ነው=✔ Requested or already friends|በዚህ ቁጥር የተመዘገበ የለም=No user with this number|➕ ይስበኛል=➕ Interested|➖ አይስበኝም=➖ Not interested|🔖 ፖስቱን አስቀምጥ=🔖 Save post|❗ ጠቁም (Report)=❗ Report|🗑 አጥፋ=🗑 Delete|እየጫነ...=Loading...|መልዕክት=Messages|ማሳወቂያ=Notifications|ጊዜው አልፏል፤ እንደገና ግባ=Session expired, sign in again|መነሻ=Home|ፎቶ=Photos|ቪዲዮ=Videos|ሙዚቃ=Music|ጽሑፍ=Posts|ለጥፍ=Create|ቅንብር=Settings|እናት ገበያ=Enat Gebeya|" +
+    const words = ("ቅንብር=Settings|ቋንቋ=Language|🔖 የተቀመጡ=🔖 Saved|👤 ፕሮፋይል=👤 Profile|👥 ቡድኖች=👥 Groups|🔳 ማውጫ=🔳 Menu|👫 ጓደኞች=👫 Friends|👫 ጓደኛ ጨምር=👫 Add friend|👤 የእኔ account=👤 My account|🔔 ማሳወቂያና ድምፅ=🔔 Notifications and sounds|🔒 ደህንነት=🔒 Privacy and security|💬 የchat ገጽታ=💬 Chat settings|🌐 ቋንቋ=🌐 Language|ብቅ የሚል መልዕክት አሳይ=Show pop-up messages|ድምፅ አሰማ=Play a sound|አዲስ password=New password|password ቀይር=Change password|ተቀይሯል=Changed|ፕሮፋይል ክፈት=Open profile|🎨 ጀርባ=🎨 Background|🔤 Font=🔤 Font|የራስህ ቀለም፦=Your own colors:|የራስህ ምስል፦=Your own picture:|ወደ ነበረበት መልስ=Reset|መደበኛ=Default|📷 ፎቶ ጨምር=📷 Add photos|▶ ስላይድ አጫውት=▶ Play slideshow|🎵 የራስህ ማጀቢያ፦=🎵 Your own soundtrack:|✕ ዝጋ=✕ Close|🎉 ለመዝናኛ (የማይሸጥ)=🎉 Just for fun (not for sale)|ማውጫ=Menu|አስቀምጥ=Save|ስልኬን አስቀምጥ=Save my phone|የራስህ ስልክ (09...)=Your phone (09...)|የጓደኛህ ስልክ (09...)=Friend's phone (09...)|ፈልግ=Search|📇 ከcontact ምረጥ=📇 Pick from contacts|ጓደኛ አድርግ=Add friend|ተቀበል=Accept|አስወግድ=Remove|ሰው ፈልግ...=Search people...|ለመጻጻፍ ሰው ምረጥ=Select a chat to start messaging|ጻፍ...=Write a message...|ገና ጓደኛ የለህም=No friends yet|ፈልግ...=Search...|የአዲስ ቡድን ስም=New group name|ቡድን ፍጠር=Create group|← ተመለስ=← Back|🔒 አባላት ብቻ ይገባሉ=🔒 Members only|መግባት እጠይቃለሁ=Request to join|ፍቀድ=Approve|አስወጣ=Remove|ላክ=Send|ስልክ ቁጥርህ=Your phone number|አስተያየቶች=Comments|ገና አስተያየት የለም=No comments yet|አስተያየት ጻፍ...=Write a comment...|🔖 የተቀመጡ=🔖 Saved|ስም=Name|የፕሮፋይል ፎቶ ምረጥ፦=Choose a profile photo:|🔔 አዳዲስ ነገሮች=🔔 What's new|ገና አዲስ ነገር የለም=Nothing new yet|ምን ማጋራት ትፈልጋለህ?=What do you want to share?|⛪ የኦርቶዶክስ መዝሙር=⛪ Orthodox hymns|🕌 መንዙማ=🕌 Menzuma|ሌላ=Other|መደበኛ=Default|አሳስብ=Notify|👷 ባለሙያ=👷 Professional|📦 አከፋፋይ=📦 Wholesaler|🚚 ዴሊቨሪ=🚚 Delivery|ባለሙያ=Professional|አከፋፋይ=Wholesaler|ዴሊቨሪ=Delivery|🔇 ድምፅ አጥፋ=🔇 Mute|🔔 ድምፅ መልስ=🔔 Unmute|🖼 ጀርባ ቀይር=🖼 Set wallpaper|⬇ ታሪክ አውርድ=⬇ Export history|ተከተል=Follow|✔ እየተከተልክ=✔ Following|የሱቅ ስም (ሱቅ ከሆነ)=Shop name (if a shop)|አዳዲስ ነገሮች=What's new|ገና አስተያየት የለም=No comments yet|የእኔ ፖስቶች=My posts|ስልክ=Phone|ቦታ=Location|ኢንተርኔት ተመልከት=Check your internet|ፎቶ የለም=No photos|ፎቶ ወይም ቪዲዮ ምረጥ=Choose a photo or video|ይጥፋ?=Delete?|ተቀምጧል=Saved|ተልኳል=Sent|✔ ተጠይቋል ወይም ጓደኛ ነው=✔ Requested or already friends|በዚህ ቁጥር የተመዘገበ የለም=No user with this number|📄 መግለጫ=📄 Description|መግለጫ አልተጻፈም=No description|መግለጫ ቀይር=Edit description|መግለጫ (ስለ ዕቃው ዝርዝር)=Description (item details)|➕ ይስበኛል=➕ Interested|➖ አይስበኝም=➖ Not interested|🔖 ፖስቱን አስቀምጥ=🔖 Save post|❗ ጠቁም (Report)=❗ Report|🗑 አጥፋ=🗑 Delete|እየጫነ...=Loading...|መልዕክት=Messages|ማሳወቂያ=Notifications|ጊዜው አልፏል፤ እንደገና ግባ=Session expired, sign in again|መነሻ=Home|ፎቶ=Photos|ቪዲዮ=Videos|ሙዚቃ=Music|ጽሑፍ=Posts|ለጥፍ=Create|ቅንብር=Settings|እናት ገበያ=Enat Gebeya|" +
       "ሁሉም=All|🏪 ሱቅ=🏪 Shop|👤 የግል ሻጭ=👤 Individual|ሱቅ=Shop|የግል ሻጭ=Individual seller|ሁሉም ምድብ=All categories|" +
       "ልብስ=Clothes|ጫማ=Shoes|እንስሳት=Animals|ኤሌክትሮኒክስ=Electronics|ሌላ=Other|ግባ=Sign in|ውጣ=Sign out|አካውንት ፍጠር=Create account|" +
       "Password (ቢያንስ 6)=Password (at least 6)|Password ድገም=Repeat password|አዲስ ዕቃ ጨምር=Add a new item|ምን መለጠፍ ትፈልጋለህ?=What do you want to post?|" +
