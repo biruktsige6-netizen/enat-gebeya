@@ -265,6 +265,12 @@
     #items.photo-only .card > .del { margin: 4px 0 0 !important; }
     .scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .scenes button { height: 70px; border-radius: 10px; color: white; font-weight: bold; text-shadow: 0 1px 4px black; }
+    #texts .post .postBar { display: flex; gap: 8px; border-top: 1px solid #ddd; margin-top: 8px; padding: 6px 10px; }
+    #texts .post .postBar button { background: none; color: #444; font-size: 15px; margin: 0; }
+    #texts .post .postBar button.mine { color: #1877f2; font-weight: bold; }
+    .postTalk { padding: 0 10px 8px; }
+    #items.photo-only .card { display: flex; flex-direction: column; }
+    #items.photo-only .card > .react { order: 9; border-top: 1px solid #8884; padding-top: 6px; }
   </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjMGE3ZDMyIi8+CjxwYXRoIGQ9Ik0xNDAgMzk2IEwyNTYgMTE2IEwzNzIgMzk2IE0xODggMjkyIEgzMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1MiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abyssinica+SIL&family=Noto+Sans+Ethiopic&family=Noto+Serif+Ethiopic&display=swap">
@@ -663,15 +669,13 @@
           draw();
         };
         share.textContent = "↗";
-        const chat = make("button", "💬");
-        chat.title = "መልዕክት ጻፍ";
-        chat.onclick = async function () {
-          if (!user) { say("መጀመሪያ ግባ"); return; }
-          if (owner) { toast("ይህ የራስህ ፖስት ነው"); return; }
-          showTab("settings");
-          $("panel").style.display = "";
-          openChat({ id: item.user_id, name: names[item.user_id] || "ሻጭ" });
-        };
+        const chat = make("button", "");
+        function count() {
+          chat.textContent = "💬 " + comments.filter(function (c) { return c.item_id === item.id; }).length;
+        }
+        count();
+        chat.title = "አስተያየት";
+        chat.onclick = function () { openComments(item, count); };
         row.append(share, stock, chat);
       }
       draw();
@@ -707,6 +711,8 @@
         const people = (await db.from("profiles").select("id,name")).data || [];
         people.forEach(function (p) { names[p.id] = p.name.split("@")[0]; });
       }
+      const likes = (await db.from("text_likes").select("text_id,user_id")).data || [];
+      const talk = (await db.from("text_comments").select("*").order("id")).data || [];
       $("texts").innerHTML = "";
       const hidden = stored("hiddenPosts");
       data.filter(function (t) { return hidden.indexOf(t.id) < 0; }).forEach(function (t) {
@@ -762,10 +768,66 @@
         body.className = "body";
         card.append(head, menu, body);
         if (t.photo && t.photo.indexOf("data:image/") === 0) card.append(photoOf(t.photo));
+        card.append(postBar(t, likes, talk));
         $("texts").append(card);
       });
     }
 
+    function postBar(t, likes, talk) {
+      const wrap = make("div", ""), bar = make("div", ""), box = make("div", "");
+      bar.className = "postBar";
+      box.style.display = "none";
+      box.className = "postTalk";
+      const mine = function (x) { return x.text_id === t.id && user && x.user_id === user.id; };
+      let liked = likes.some(mine), total = likes.filter(function (x) { return x.text_id === t.id; }).length;
+      let list = talk.filter(function (c) { return c.text_id === t.id; });
+      const like = button("", async function () {
+        if (!user) { say("መጀመሪያ ግባ"); return; }
+        const { error } = liked
+          ? await db.from("text_likes").delete().eq("text_id", t.id).eq("user_id", user.id)
+          : await db.from("text_likes").insert({ text_id: t.id });
+        if (error) { toast(error.message); return; }
+        total += liked ? -1 : 1;
+        liked = !liked;
+        draw();
+      });
+      const comment = button("", function () { box.style.display = box.style.display === "none" ? "" : "none"; });
+      const share = button("↗", async function () {
+        try {
+          if (navigator.share) await navigator.share({ text: t.body });
+          else { await navigator.clipboard.writeText(t.body); toast("✔ ተቀድቷል"); }
+        } catch (e) {}
+      });
+      const rows = make("div", ""), input = make("input", "");
+      input.placeholder = "አስተያየት ጻፍ...";
+      input.maxLength = 500;
+      const send = button("ላክ", async function () {
+        const body = input.value.trim();
+        if (!user || !body) return;
+        const author = (user.user_metadata || {}).name || user.email.split("@")[0];
+        const { error } = await db.from("text_comments").insert({ text_id: t.id, body: body, author: author });
+        if (error) { toast(error.message); return; }
+        list = list.concat({ author: author, body: body });
+        input.value = "";
+        draw();
+      });
+      box.append(rows, input, send);
+      function draw() {
+        like.textContent = "👍 " + total;
+        like.className = liked ? "mine" : "";
+        comment.textContent = "💬 " + list.length;
+        rows.innerHTML = "";
+        list.forEach(function (c) {
+          const row = make("p", (c.author || "ተጠቃሚ") + "፦ " + c.body);
+          row.className = "body";
+          rows.append(row);
+        });
+      }
+      draw();
+      bar.append(like, comment, share);
+      wrap.append(bar, box);
+      return wrap;
+    }
     async function addText() {
       if (!user) { say("ለመጻፍ መጀመሪያ በመነሻ ግባ"); return; }
       const body = $("textInput").value.trim(), file = $("textPhoto").files[0];
