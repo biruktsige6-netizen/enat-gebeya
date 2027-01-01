@@ -1016,7 +1016,7 @@
       $("panel").innerHTML = "";
       if (name === "groups") showGroups();
       if (name === "news") showNews();
-      if (name === "msg") showChats();
+      if (name === "msg") showChats().catch(function (e) { $("panel").append(make("p", "ስህተት፦ " + e.message)); });
       document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
       if (name === "profile") showProfile();
       if (name === "saved") showSaved();
@@ -1244,7 +1244,7 @@
     }
     function badge(count) {
       const b = document.querySelector('nav button[data-tab="news"]');
-      if (count) b.dataset.count = count > 99 ? "99+" : count;
+      if (count && pref("badge")) b.dataset.count = count > 99 ? "99+" : count;
       else delete b.dataset.count;
     }
     let told = lastSeen();
@@ -1271,7 +1271,7 @@
       const b = document.querySelector('nav button[data-tab="msg"]');
       let n = 0;
       try { if (user) n = ((await db.from("messages").select("id").eq("recipient", user.id).is("read_at", null)).data || []).length; } catch (e) {}
-      if (n) b.dataset.count = n; else delete b.dataset.count;
+      if (n && pref("badge")) b.dataset.count = n; else delete b.dataset.count;
     }
     async function checkNews() {
       checkUnread();
@@ -2014,6 +2014,52 @@
       document.addEventListener("timeupdate", function (e) {
         if (e.target.tagName === "VIDEO" && !e.target.paused && e.target.duration) bar.value = e.target.currentTime / e.target.duration;
       }, true);
+    })();
+  </script>
+  <script>
+    window.addEventListener("unhandledrejection", function (e) { toast("ስህተት፦ " + ((e.reason && e.reason.message) || e.reason)); });
+    window.addEventListener("error", function (e) { if (e.message) toast("ስህተት፦ " + e.message); });
+    (function () {
+      const list = document.querySelector(".settingList");
+      function el(tag, text) { const x = document.createElement(tag); x.textContent = text || ""; return x; }
+      function section(title) { const d = el("details"); d.append(el("summary", title)); list.append(d); return d; }
+      const phone = section("📞 ስልክ ቁጥሬ"), input = el("input"), save = el("button", "አስቀምጥ"), remove = el("button", "አጥፋ");
+      input.type = "tel";
+      input.placeholder = "09...";
+      phone.append(input, save, remove);
+      phone.ontoggle = async function () {
+        if (!phone.open || !user) return;
+        const found = await db.from("phones").select("phone");
+        input.value = found.data && found.data[0] ? found.data[0].phone : "";
+      };
+      save.onclick = async function () {
+        if (!user || !input.value.trim()) return;
+        const { error } = await db.from("phones").upsert({ id: user.id, phone: input.value.trim() });
+        toast(error ? error.message : "ተቀምጧል");
+      };
+      remove.onclick = async function () {
+        if (!user) return;
+        const { error } = await db.from("phones").delete().eq("id", user.id);
+        if (!error) input.value = "";
+        toast(error ? error.message : "ተወግዷል");
+      };
+      const count = section("🔢 የማሳወቂያ ቁጥር"), label = el("label"), box = el("input"), clear = el("button", "ሁሉንም እንደተነበበ አድርግ");
+      box.type = "checkbox";
+      box.checked = pref("badge");
+      box.onchange = function () {
+        try { localStorage.setItem("badge", box.checked ? "on" : "off"); } catch (e) {}
+        if (!box.checked) document.querySelectorAll("nav button[data-count]").forEach(function (b) { delete b.dataset.count; });
+        else checkNews();
+      };
+      label.append(box, el("span", "ቁጥሩን አሳይ"));
+      clear.onclick = async function () {
+        if (!user) return;
+        try { localStorage.setItem("seen", Date.now()); } catch (e) {}
+        const { error } = await db.from("messages").update({ read_at: new Date().toISOString() }).eq("recipient", user.id).is("read_at", null);
+        document.querySelectorAll("nav button[data-count]").forEach(function (b) { delete b.dataset.count; });
+        toast(error ? error.message : "ተደርጓል");
+      };
+      count.append(label, clear);
     })();
   </script>
 </body>
