@@ -276,6 +276,10 @@
     .card .about summary { cursor: pointer; font-size: 13px; font-weight: bold; }
     .card .about p { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
     .card .about button { padding: 3px 8px; font-size: 12px; background: #e4e6eb; color: #111; }
+    #library { background: white; color: #111; border-radius: 12px; padding: 10px; margin: 10px 0; }
+    #library a { display: block; padding: 6px; }
+    #reader { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; max-height: 60vh; overflow-y: auto; border-top: 1px solid #ddd; padding-top: 8px; }
+    #library iframe { width: 100%; height: 65vh; border: none; }
   </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjMGE3ZDMyIi8+CjxwYXRoIGQ9Ik0xNDAgMzk2IEwyNTYgMTE2IEwzNzIgMzk2IE0xODggMjkyIEgzMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1MiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abyssinica+SIL&family=Noto+Sans+Ethiopic&family=Noto+Serif+Ethiopic&display=swap">
@@ -311,7 +315,7 @@
     </div>
     <h2>⚙️ <span>ቅንብር</span></h2>
     <h3>ቋንቋ / Language</h3>
-    <select id="lang" onchange="setLang(this.value)"><option value="am">አማርኛ</option><option value="en">English</option><option value="om">Afaan Oromoo</option><option value="ti">ትግርኛ</option><option value="so">Soomaali</option><option value="sw">Kiswahili</option><option value="ar">العربية</option><option value="fr">Français</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="zu">isiZulu</option></select>
+    <select id="lang" onchange="setLang(this.value)"><option value="am">አማርኛ</option><option value="en">English</option><option value="gez">ግዕዝ (demo)</option><option value="om">Afaan Oromoo</option><option value="ti">ትግርኛ</option><option value="so">Soomaali</option><option value="sw">Kiswahili</option><option value="ar">العربية</option><option value="fr">Français</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="zu">isiZulu</option></select>
     <div id="account" hidden>
     <b id="avatar"></b><span id="who"></span><button onclick="signOut()">ውጣ</button>
   </div>
@@ -1931,6 +1935,7 @@
     try { language = localStorage.getItem("lang") || "am"; } catch (e) {}
 
     const more = {"om": {"Home": "Jalqaba", "Photos": "Suuraa", "Videos": "Viidiyoo", "Music": "Muuziqaa", "Posts": "Barreeffama", "Create": "Uumi", "Messages": "Ergaa", "Notifications": "Beeksisa", "Settings": "Qindaa'ina", "Language": "Afaan", "Sign in": "Seeni", "Sign out": "Ba'i", "Create account": "Herrega bani", "Send": "Ergi", "Delete": "Haqi", "↗ Share": "↗ Qoodi", "Save": "Olkaa'i", "Search": "Barbaadi"}, "ti": {"Home": "ገዛ", "Photos": "ስእሊታት", "Videos": "ቪድዮታት", "Music": "ሙዚቃ", "Posts": "ጽሑፋት", "Create": "ፍጠር", "Messages": "መልእኽትታት", "Notifications": "ምልክታታት", "Settings": "ቅጥዕታት", "Language": "ቋንቋ", "Sign in": "እቶ", "Sign out": "ውጻእ", "Create account": "ኣካውንት ፍጠር", "Send": "ስደድ", "Delete": "ደምስስ", "↗ Share": "↗ ኣካፍል", "Save": "ዓቅብ", "Search": "ድለ"}, "so": {"Home": "Bogga hore", "Photos": "Sawirro", "Videos": "Muuqaallo", "Music": "Muusig", "Posts": "Qoraallo", "Create": "Samee", "Messages": "Farriimo", "Notifications": "Ogeysiisyo", "Settings": "Dejinta", "Language": "Luqadda", "Sign in": "Gal", "Sign out": "Ka bax", "Create account": "Samee akoon", "Send": "Dir", "Delete": "Tirtir", "↗ Share": "↗ La wadaag", "Save": "Keydi", "Search": "Raadi"}, "sw": {"Home": "Mwanzo", "Photos": "Picha", "Videos": "Video", "Music": "Muziki", "Posts": "Machapisho", "Create": "Unda", "Messages": "Ujumbe", "Notifications": "Arifa", "Settings": "Mipangilio", "Language": "Lugha", "Sign in": "Ingia", "Sign out": "Ondoka", "Create account": "Fungua akaunti", "Send": "Tuma", "Delete": "Futa", "↗ Share": "↗ Shiriki", "Save": "Hifadhi", "Search": "Tafuta"}, "ar": {"Home": "الرئيسية", "Photos": "الصور", "Videos": "الفيديو", "Music": "الموسيقى", "Posts": "المنشورات", "Create": "إنشاء", "Messages": "الرسائل", "Notifications": "الإشعارات", "Settings": "الإعدادات", "Language": "اللغة", "Sign in": "تسجيل الدخول", "Sign out": "تسجيل الخروج", "Create account": "إنشاء حساب", "Send": "إرسال", "Delete": "حذف", "↗ Share": "↗ مشاركة", "Save": "حفظ", "Search": "بحث"}, "fr": {"Home": "Accueil", "Photos": "Photos", "Videos": "Vidéos", "Music": "Musique", "Posts": "Publications", "Create": "Créer", "Messages": "Messages", "Notifications": "Notifications", "Settings": "Paramètres", "Language": "Langue", "Sign in": "Connexion", "Sign out": "Déconnexion", "Create account": "Créer un compte", "Send": "Envoyer", "Delete": "Supprimer", "↗ Share": "↗ Partager", "Save": "Enregistrer", "Search": "Rechercher"}, "ha": {"Home": "Gida", "Photos": "Hotuna", "Videos": "Bidiyo", "Music": "Kiɗa", "Posts": "Rubuce-rubuce", "Create": "Ƙirƙira", "Messages": "Saƙonni", "Notifications": "Sanarwa", "Settings": "Saituna", "Language": "Harshe", "Sign in": "Shiga", "Sign out": "Fita", "Create account": "Buɗe asusu", "Send": "Aika", "Delete": "Goge", "↗ Share": "↗ Raba", "Save": "Ajiye", "Search": "Nema"}, "yo": {"Home": "Ilé", "Photos": "Àwòrán", "Videos": "Fídíò", "Music": "Orin", "Posts": "Àkọsílẹ̀", "Create": "Ṣẹ̀dá", "Messages": "Ìfiránṣẹ́", "Notifications": "Ìfitónilétí", "Settings": "Ètò", "Language": "Èdè", "Sign in": "Wọlé", "Sign out": "Jáde", "Create account": "Ṣí àkáǹtì", "Send": "Firánṣẹ́", "Delete": "Parẹ́", "↗ Share": "↗ Pín", "Save": "Fipamọ́", "Search": "Wá"}, "zu": {"Home": "Ikhaya", "Photos": "Izithombe", "Videos": "Amavidiyo", "Music": "Umculo", "Posts": "Okuthunyelwe", "Create": "Dala", "Messages": "Imiyalezo", "Notifications": "Izaziso", "Settings": "Izilungiselelo", "Language": "Ulimi", "Sign in": "Ngena", "Sign out": "Phuma", "Create account": "Vula i-akhawunti", "Send": "Thumela", "Delete": "Susa", "↗ Share": "Yabelana", "Save": "Londoloza", "Search": "Sesha"}};
+    more.gez = {"Home": "ቤት", "Photos": "ሥዕላት", "Videos": "ርእየታት", "Music": "ማኅሌት", "Posts": "መጻሕፍት", "Create": "ግበር", "Messages": "መልእክታት", "Notifications": "ዜናት", "Settings": "ሥርዓት", "Language": "ልሳን", "Sign in": "ባእ", "Sign out": "ፃእ", "Create account": "ግበር መዝገበ", "Send": "ፈኑ", "Delete": "ደምስስ", "↗ Share": "↗ አካፍል", "Save": "ዕቀብ", "Search": "ኅሥሥ"};
     function tr(text) {
       if (language === "am") return text;
       const found = more[language] && more[language][words[text.trim()]];
@@ -1950,7 +1955,7 @@
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
-        if (node.parentElement.closest("script, #splash, #splash, .card h2, .body, #who, #who2, #lang, .mid b, .bubble")) continue;
+        if (node.parentElement.closest("script, #reader, #splash, #splash, .card h2, .body, #who, #who2, #lang, .mid b, .bubble")) continue;
         if (node.nodeValue !== node.shown) node.orig = node.nodeValue;
         node.shown = tr(node.orig);
         if (node.nodeValue !== node.shown) node.nodeValue = node.shown;
@@ -2152,6 +2157,61 @@
         toast(error ? error.message : "ተደርጓል");
       };
       count.append(label, clear);
+    })();
+  </script>
+  <script>
+    (function () {
+      const area = document.getElementById("textArea");
+      function el(tag, text) { const x = document.createElement(tag); x.textContent = text || ""; return x; }
+      const open = el("button", "📚 መጻሕፍት"), lib = el("div"), reader = el("div"), file = el("input"), pdf = el("iframe"), font = el("select");
+      let size = 18;
+      try { size = Number(localStorage.getItem("readSize")) || 18; } catch (e) {}
+      open.type = "button";
+      lib.id = "library";
+      reader.id = "reader";
+      lib.style.display = reader.style.display = pdf.style.display = "none";
+      open.onclick = function () { lib.style.display = lib.style.display === "none" ? "" : "none"; };
+      function show(title, text) {
+        pdf.style.display = "none";
+        reader.style.display = "";
+        reader.textContent = title + "\n\n" + text;
+        reader.style.fontSize = size + "px";
+      }
+      function resize(step) {
+        size = Math.min(40, Math.max(12, size + step));
+        reader.style.fontSize = size + "px";
+        try { localStorage.setItem("readSize", size); } catch (e) {}
+      }
+      const tools = el("p"), small = el("button", "A−"), big = el("button", "A+");
+      small.onclick = function () { resize(-2); };
+      big.onclick = function () { resize(2); };
+      ["Noto Serif Ethiopic", "Noto Sans Ethiopic", "Abyssinica SIL", "Nyala", "serif", "sans-serif"].forEach(function (f) { font.append(el("option", f)); });
+      font.onchange = function () { reader.style.fontFamily = font.value; };
+      tools.append(small, big, font);
+      const lesson = el("button", "📖 ግዕዝ ትምህርት (demo)");
+      lesson.onclick = function () {
+        show("ግዕዝ — ትምህርት ፩", "ፊደል (26)፦\nሀ ለ ሐ መ ሠ ረ ሰ ቀ በ ተ ኀ ነ አ\nከ ወ ዐ ዘ የ ደ ገ ጠ ጰ ጸ ፀ ፈ ፐ\n\nኈልቍ (ቁጥር)፦\n፩=1  ፪=2  ፫=3  ፬=4  ፭=5\n፮=6  ፯=7  ፰=8  ፱=9  ፲=10\n\nቃላት፦\nአብ — አባት\nእም — እናት\nወልድ — ልጅ\nቤት — ቤት\nማይ — ውሃ\nኅብስት — ዳቦ\nሰላም — ሰላም");
+      };
+      file.type = "file";
+      file.accept = ".txt,application/pdf";
+      file.onchange = async function () {
+        const f = file.files[0];
+        if (!f) return;
+        if (f.type === "application/pdf") { reader.style.display = "none"; pdf.style.display = ""; pdf.src = URL.createObjectURL(f); }
+        else show(f.name, await f.text());
+      };
+      lib.append(lesson);
+      [["🩺 Medicine — NCBI Bookshelf", "https://www.ncbi.nlm.nih.gov/books/"], ["🔬 Science — OpenStax", "https://openstax.org/subjects/science"],
+       ["➗ Mathematics — OpenStax", "https://openstax.org/subjects/math"], ["💼 Business — OpenStax", "https://openstax.org/subjects/business"],
+       ["🌍 Social sciences — OpenStax", "https://openstax.org/subjects/social-sciences"]].forEach(function (b) {
+        const a = el("a", b[0]);
+        a.href = b[1];
+        a.target = "_blank";
+        a.rel = "noopener";
+        lib.append(a);
+      });
+      lib.append(el("p", "የራስህን መጽሐፍ ክፈት (txt ወይም PDF)፦"), file, tools, reader, pdf);
+      area.prepend(open, lib);
     })();
   </script>
 </body>
